@@ -1,7 +1,7 @@
 /* Dutch labels for the raw lead values; unknown values pass through. */
 export const SOURCE_LABELS: Record<string, string> = {
   hero_wizard: 'Website wizard', kenteken_form: 'Kentekenformulier', hero_form: 'Websiteformulier', city_form: 'Stadspagina',
-  contact_form: 'Contactformulier', webshop_service: 'Webshop', phone: 'Telefoon', whatsapp: 'WhatsApp', agent: 'Belagent',
+  contact_form: 'Contactformulier', chat_form: 'Chat: aanvraag', webchat: 'Chat: terugbellen', webshop_service: 'Webshop', phone: 'Telefoon', whatsapp: 'WhatsApp', agent: 'Belagent',
   other: 'Overig', unknown: 'Onbekend',
 };
 export const STATUS_LABELS: Record<string, string> = {

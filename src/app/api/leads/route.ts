@@ -38,6 +38,8 @@ const MAX = {
   email: 160,
   photoUrl: 500,
   clickId: 200,
+  kenteken: 10,
+  message: 1000,
 } as const;
 
 /** Trim, cap, and drop anything that is not a usable string. */
@@ -91,6 +93,8 @@ export async function POST(request: Request) {
     const email = clean(body.email, MAX.email);
     const photoUrl = clean(body.photoUrl, MAX.photoUrl);
     const source = clean(body.source, 40) ?? 'unknown';
+    const kenteken = clean(body.kenteken, MAX.kenteken);
+    const message = clean(body.message, MAX.message);
     const gclid = clean(body.gclid, MAX.clickId);
     const wbraid = clean(body.wbraid, MAX.clickId);
     const gbraid = clean(body.gbraid, MAX.clickId);
@@ -185,6 +189,7 @@ export async function POST(request: Request) {
       consent_at: body.consentMarketing === true ? new Date().toISOString() : null,
       scenario,
       quoted_price: quotedPrice,
+      ...(kenteken ? { kenteken: kenteken.toUpperCase().replace(/[^A-Z0-9]/g, '') } : {}),
       /* Enriched row only — the legacy fallback shape predates this column,
          and adding it there would break the very fallback it exists for. */
       msclkid,
@@ -208,6 +213,16 @@ export async function POST(request: Request) {
           'Run supabase/migrations/0001_leads_sellable.sql to enable phone/consent capture.'
       );
       ({ data, error } = await supabase.from('leads').insert([legacyRow]).select('id').single());
+    }
+
+    /*
+     * leads_dedupe_idx (0001) allows one phone_e164 per day. A second request
+     * that day (another car, a corrected address) is kept without that key, as
+     * a duplicate, instead of telling the customer that sending failed.
+     */
+    if (error?.code === '23505') {
+      initialStatus = 'duplicate';
+      ({ data, error } = await supabase.from('leads').insert([{ ...enrichedRow, status: initialStatus, phone_e164: null }]).select('id').single());
     }
 
     if (error) {
@@ -245,6 +260,12 @@ export async function POST(request: Request) {
         console.error('[leads] lead saved but the alert failed', leadId, notifyError);
       }
 
+      /* What the customer wrote goes with the lead as its first note. */
+      if (message && leadId) {
+        const { error: noteError } = await supabase.from('lead_notes').insert({ lead_id: leadId, body: `Toelichting van de klant: ${message}` });
+        if (noteError) console.error('[leads] note failed', leadId, noteError.message);
+      }
+
       /* The same submission as a thread in the inbox, so it can be answered from there. */
       try {
         await recordFormSubmission({
@@ -253,7 +274,7 @@ export async function POST(request: Request) {
           name,
           phone,
           email,
-          fields: { Naam: name, Telefoon: phone, 'E-mail': email, Merk: brand, Model: model, Bouwjaar: year, Dienst: service, Locatie: location, Postcode: postcode, Foto: photoUrl },
+          fields: { Naam: name, Telefoon: phone, 'E-mail': email, Merk: brand, Model: model, Bouwjaar: year, Dienst: service, Locatie: location, Postcode: postcode, Kenteken: kenteken, Foto: photoUrl, Toelichting: message },
         });
       } catch (inboxError) {
         console.error('[leads] inbox thread failed', leadId, inboxError);

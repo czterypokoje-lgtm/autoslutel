@@ -175,6 +175,8 @@ const SOURCE_LABEL: Record<string, string> = {
   hero_wizard: 'Website (wizard)',
   city_form: 'Website (stadspagina)',
   contact_form: 'Contactformulier',
+  chat_form: 'Chat: aanvraag',
+  webchat: 'Chat: terugbellen',
   kenteken_form: 'Kentekenformulier',
   phone: 'Telefoon',
   agent: 'AI-agent',

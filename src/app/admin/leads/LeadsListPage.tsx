@@ -28,6 +28,7 @@ const SOURCES = [
   'hero_form',
   'city_form',
   'contact_form',
+  'chat_form',
   'webshop_service',
   'phone',
   'unknown',

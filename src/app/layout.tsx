@@ -9,6 +9,7 @@ import LocalBusinessSchema from '@/components/Schema/LocalBusinessSchema';
 
 
 import WhatsAppButton from '@/components/WhatsAppButton/WhatsAppButton';
+import ChatWidget from '@/components/ChatWidget/ChatWidget';
 
 
 import { SITE_CONFIG } from '@/config/site.config';
@@ -330,6 +331,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GlobalFooter />
         <GlobalWidgets>
           <WhatsAppButton />
+          <ChatWidget />
         </GlobalWidgets>
         <GlobalStickyBar />
         <GlobalWidgets>
