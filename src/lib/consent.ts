@@ -10,7 +10,8 @@
  * rely on consent given for a different set of purposes.
  */
 
-export const CONSENT_VERSION = 1;
+// 3: Microsoft Advertising in the shop. The service site and the shop share this record, so the number is the same in both.
+export const CONSENT_VERSION = 3;
 export const CONSENT_KEY = 'as24_consent';
 /** Mirrors the choice into a cookie so the server could read it later if needed. */
 export const CONSENT_COOKIE = 'as24_consent';
