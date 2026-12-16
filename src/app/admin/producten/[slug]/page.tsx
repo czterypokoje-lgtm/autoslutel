@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireOfficeUser } from '@/lib/crmSession';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { getProductBySlug, shelfPrice } from '@/lib/catalog';
+import { getProductBySlug } from '@/lib/catalog';
+import { webshopCost, webshopPrice } from '@/lib/webshopPricing';
 import styles from '../../klanten/klanten.module.css';
 import ProductEditor, { type EditorProduct } from './ProductEditor';
 
@@ -41,8 +42,8 @@ export default async function ProductPage({
     feedDirectAnswer: feed.directAnswer ?? '',
     feedMetaDescription: feed.metaDescriptionNl ?? '',
     feedImage: feed.image ?? null,
-    feedCost: feed.costPrice,
-    feedPrice: shelfPrice(feed.costPrice),
+    feedCost: webshopCost(slug, feed.costPrice),
+    feedPrice: webshopPrice(slug, o?.cost_override != null ? Number(o.cost_override) : webshopCost(slug, feed.costPrice)),
 
     published: (o?.published as boolean | null) ?? null,
     titleOverride: (o?.title_override as string) ?? '',

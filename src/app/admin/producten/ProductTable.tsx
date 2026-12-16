@@ -12,11 +12,12 @@ export interface ProductRow {
   audience: string;
   makes: string[];
   image: string | null;
-  feedCost: number | null;
-  feedPrice: number | null;
+  /** Net purchase price and selling price incl. btw, as the webshop uses them. */
+  cost: number | null;
+  price: number | null;
+  profit: { euro: number; percent: number } | null;
   published: boolean | null;
   priceOverride: number | null;
-  costOverride: number | null;
   titleOverride: string | null;
   trackStock: boolean;
   stockQuantity: number;
@@ -59,6 +60,7 @@ export default function ProductTable({
               <th>Voor</th>
               <th style={{ textAlign: 'right' }}>Inkoop</th>
               <th style={{ textAlign: 'right' }}>Prijs</th>
+              <th style={{ textAlign: 'right' }}>Winst</th>
               <th>Voorraad</th>
               <th>Zichtbaar</th>
               <th />
@@ -66,7 +68,6 @@ export default function ProductTable({
           </thead>
           <tbody>
             {rows.map((row) => {
-              const price = row.priceOverride ?? row.feedPrice;
               const hidden = row.published === false;
               const low = row.trackStock && row.stockQuantity <= row.minQuantity;
 
@@ -88,17 +89,21 @@ export default function ProductTable({
                       </span>
                     </td>
                     <td className={styles.money}>
-                      {row.costOverride !== null
-                        ? MONEY.format(row.costOverride)
-                        : row.feedCost !== null
-                          ? MONEY.format(row.feedCost)
-                          : '—'}
+                      {row.cost !== null ? MONEY.format(row.cost) : '—'}
                     </td>
                     <td className={styles.money}>
-                      {price !== null ? MONEY.format(price) : '—'}
+                      {row.price !== null ? MONEY.format(row.price) : '—'}
                       {row.priceOverride !== null && (
                         <span className={styles.sub}>eigen prijs</span>
                       )}
+                    </td>
+                    <td className={styles.money}>
+                      {row.profit ? (
+                        <span style={row.profit.euro < 0 ? { color: 'var(--crm-stop)', fontWeight: 700 } : undefined}>
+                          {MONEY.format(row.profit.euro)}
+                          <span className={styles.sub}>{row.profit.percent.toFixed(0)}% marge</span>
+                        </span>
+                      ) : '—'}
                     </td>
                     <td>
                       {row.trackStock ? (
@@ -133,7 +138,6 @@ export default function ProductTable({
 
       <div className={styles.cards}>
         {rows.map((row) => {
-          const price = row.priceOverride ?? row.feedPrice;
           const hidden = row.published === false;
           const low = row.trackStock && row.stockQuantity <= row.minQuantity;
 
@@ -162,18 +166,20 @@ export default function ProductTable({
               <div className={styles.cardRow}>
                 <span className={styles.cardLabel}>Inkoop</span>
                 <span className={styles.cardValue}>
-                  {row.costOverride !== null
-                    ? MONEY.format(row.costOverride)
-                    : row.feedCost !== null
-                      ? MONEY.format(row.feedCost)
-                      : '—'}
+                  {row.cost !== null ? MONEY.format(row.cost) : '—'}
                 </span>
               </div>
               <div className={styles.cardRow}>
                 <span className={styles.cardLabel}>Prijs</span>
                 <span className={styles.cardValue}>
-                  {price !== null ? MONEY.format(price) : '—'}
+                  {row.price !== null ? MONEY.format(row.price) : '—'}
                   {row.priceOverride !== null && ` (eigen prijs)`}
+                </span>
+              </div>
+              <div className={styles.cardRow}>
+                <span className={styles.cardLabel}>Winst</span>
+                <span className={styles.cardValue} style={row.profit && row.profit.euro < 0 ? { color: 'var(--crm-stop)', fontWeight: 700 } : undefined}>
+                  {row.profit ? `${MONEY.format(row.profit.euro)} (${row.profit.percent.toFixed(0)}%)` : '—'}
                 </span>
               </div>
               <div className={styles.cardRow}>

@@ -1,6 +1,7 @@
 import { requireOfficeUser } from '@/lib/crmSession';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { getProducts, shelfPrice } from '@/lib/catalog';
+import { getProducts } from '@/lib/catalog';
+import { articleProfit, webshopCost, webshopPrice } from '@/lib/webshopPricing';
 import styles from '../klanten/klanten.module.css';
 import ProductTable, { type ProductRow } from './ProductTable';
 import BulkPanel, { type CategoryStat } from './BulkPanel';
@@ -22,9 +23,20 @@ export default async function ProductenPage({
   const page = Math.max(1, Number.parseInt(sp.p ?? '1', 10) || 1);
 
   const supabase = await createSupabaseServerClient();
-  const { data: overrides, error } = await supabase
-    .from('product_overrides')
-    .select('*');
+  // The database returns at most 1000 rows at a time; a missed row would show a wrong price.
+  const first = await supabase.from('product_overrides').select('*').order('slug').range(0, 999);
+  let error = first.error;
+  const overrides = first.data ?? [];
+  while (!error && overrides.length > 0 && overrides.length % 1000 === 0) {
+    const next = await supabase
+      .from('product_overrides')
+      .select('*')
+      .order('slug')
+      .range(overrides.length, overrides.length + 999);
+    error = next.error;
+    if (!next.data?.length) break;
+    overrides.push(...next.data);
+  }
 
   if (error) {
     const missing = /does not exist|relation|permission denied/i.test(error.message);
@@ -42,7 +54,7 @@ export default async function ProductenPage({
   }
 
   const byslug = new Map(
-    (overrides ?? []).map((o) => [o.slug as string, o])
+    overrides.map((o) => [o.slug as string, o])
   );
 
   // Both audiences: the trade catalogue is gated on the site, but the office
@@ -94,6 +106,8 @@ export default async function ProductenPage({
 
   const rows: ProductRow[] = slice.map((p) => {
     const o = byslug.get(p.slug);
+    const cost = o?.cost_override != null ? Number(o.cost_override) : webshopCost(p.slug, p.costPrice);
+    const price = o?.price_override != null ? Number(o.price_override) : webshopPrice(p.slug, cost);
     return {
       slug: p.slug,
       title: p.titleNl ?? p.title,
@@ -101,11 +115,11 @@ export default async function ProductenPage({
       audience: p.audience,
       makes: (p.makes ?? []).slice(0, 3),
       image: p.image ?? null,
-      feedCost: p.costPrice,
-      feedPrice: shelfPrice(p.costPrice),
+      cost,
+      price,
+      profit: articleProfit(price, cost),
       published: (o?.published as boolean | null) ?? null,
       priceOverride: o?.price_override != null ? Number(o.price_override) : null,
-      costOverride: o?.cost_override != null ? Number(o.cost_override) : null,
       titleOverride: (o?.title_override as string) ?? null,
       trackStock: o?.track_stock === true,
       stockQuantity: o ? Number(o.stock_quantity ?? 0) : 0,
@@ -114,9 +128,9 @@ export default async function ProductenPage({
     };
   });
 
-  const edited = (overrides ?? []).length;
-  const hidden = (overrides ?? []).filter((o) => o.published === false).length;
-  const lowStock = (overrides ?? []).filter(
+  const edited = overrides.length;
+  const hidden = overrides.filter((o) => o.published === false).length;
+  const lowStock = overrides.filter(
     (o) => o.track_stock === true && Number(o.stock_quantity) <= Number(o.min_quantity)
   ).length;
 
@@ -169,9 +183,14 @@ export default async function ProductenPage({
         </p>
         <p className={styles.note}>
           Zonder eigen prijs rekent de winkel <em>inkoopprijs × staffelmarge ×
-          btw</em>, met een bodem van €2,95. Vul je een prijs in, dan geldt die
+          1,3 × btw</em>, met een bodem van €2,95; verkoopt een ander hetzelfde
+          onderdeel, dan net onder die prijs. Vul je een prijs in, dan geldt die
           en wordt de marge genegeerd — ook bij het afrekenen, niet alleen op de
           productpagina.
+        </p>
+        <p className={styles.note}>
+          <strong>Winst</strong> is de verkoopprijs zonder btw min de inkoop.
+          Verzending, betaalkosten, reclame en kortingscodes gaan daar nog af.
         </p>
         <p className={styles.note}>
           Voorraad bijhouden is per product een keuze. Staat het uit, dan is het
