@@ -64,7 +64,7 @@ export const SITE_CONFIG = {
   btw: 'NL005540539B12',
   iban: 'NL58BUNQ2211494455',
   rating: '5.0',
-  reviewCount: '10', // actual Google review count — update as it grows
+  reviewCount: '15', // actual Google review count — update as it grows
 
   social: {
     facebook: 'https://www.facebook.com/autosleutel24utrecht',
