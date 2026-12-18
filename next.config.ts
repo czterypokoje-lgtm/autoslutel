@@ -170,6 +170,8 @@ const nextConfig: NextConfig = {
        * that answers it rather than to the homepage.
        */
       { source: "/autosleutel-bijmaken", destination: "/diensten/autosleutel-bijmaken", permanent: true },
+      // The four pilot city pages live at /autosleutel-bijmaken-<stad>; links pointed at a nested path that never existed.
+      { source: "/autosleutel-bijmaken/:stad(utrecht|amsterdam|almere|amstelveen)", destination: "/autosleutel-bijmaken-:stad", permanent: true },
       // Straight to the spare-key page: their old targets now redirect there too.
       { source: "/autosleutel-laten-bijmaken", destination: "/diensten/autosleutel-bijmaken", permanent: true },
       { source: "/autosleutel-namaken", destination: "/diensten/autosleutel-bijmaken", permanent: true },
@@ -548,9 +550,17 @@ const nextConfig: NextConfig = {
         ]
       : [];
 
-    return [
+    /*
+     * The shop goes in beforeFiles: as a plain (afterFiles) rewrite, this
+     * site's own routing first turned the shop's RSC and prefetch requests
+     * into /webshop/<page>.rsc and .segments/_tree.segment.rsc paths, which
+     * the shop then answered with 404 and, on /merk/<brand>, with a 500
+     * (Dec 2026: six failed requests on every product page).
+     */
+    return {
+      beforeFiles: shopZone,
+      afterFiles: [
       ...lpZone,
-      ...shopZone,
       {
         // Serves customer lead photos from our own domain.
         // Scoped to the `leads/` prefix that /api/upload writes, so the blob
@@ -574,7 +584,8 @@ const nextConfig: NextConfig = {
         source: '/f/:filename(.*\\.(?:jpg|jpeg|png|webp|heic|heif))',
         destination: `${SITE_CONFIG.blobStorageDomain}/:filename`,
       },
-    ];
+      ],
+    };
   },
 };
 
