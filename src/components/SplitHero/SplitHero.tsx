@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import HeroTrustBadge from '@/components/HeroTrustBadge/HeroTrustBadge';
+import type { Lang } from '@/config/english';
 import styles from './SplitHero.module.css';
 
 export interface Crumb {
@@ -34,6 +35,7 @@ export default function SplitHero({
   facts,
   image,
   children,
+  lang = 'nl',
 }: {
   /** Breadcrumb trail. Omitted on the home page, which is the root. */
   crumbs?: Crumb[];
@@ -46,6 +48,8 @@ export default function SplitHero({
   image: { src: string; alt: string };
   /** The wizard or form. Anything, so a page can supply its own. */
   children: React.ReactNode;
+  /** Language of the text the hero prints itself (the rating badge). */
+  lang?: Lang;
 }) {
   return (
     <section className={styles.heroSplit}>
@@ -63,7 +67,7 @@ export default function SplitHero({
           )}
 
           <div className={styles.badgeWrap}>
-            <HeroTrustBadge />
+            <HeroTrustBadge lang={lang} />
           </div>
 
           <h1>

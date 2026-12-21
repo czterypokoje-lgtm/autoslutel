@@ -2,9 +2,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './Navigation.module.css';
 import { SITE_CONFIG } from '@/config/site.config';
 import { BRAND_COUNT } from '@/config/brands';
+import { DUTCH_PAGES, ENGLISH_NAV, inDutch, type Lang } from '@/config/english';
 
 /*
  * The services menu.
@@ -89,9 +91,10 @@ const MerkenLinks = [
 
 
 
-export default function Navigation() {
+export default function Navigation({ lang = 'nl' }: { lang?: Lang } = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname() || '';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -103,6 +106,93 @@ export default function Navigation() {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
+
+  /*
+   * The English pages get a short menu of their own: the four English pages,
+   * the way back to the Dutch original, and the phone number. The Dutch menu
+   * is forty Dutch links to Dutch pages, which an English visitor cannot use.
+   */
+  if (lang === 'en') {
+    const dutch = DUTCH_PAGES[pathname] ?? '/';
+    return (
+      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`} lang="en">
+        <div className={styles.container}>
+          <Link href="/" className={styles.logo} aria-label="Autosleutel24.nl — 24/7 car key specialist, homepage (in Dutch)">
+            <Image
+              src="/images/logo/autosleutel24-logo-slotenmaker-utrecht.webp"
+              alt="Autosleutel24 logo"
+              width={128}
+              height={38}
+              style={{ height: '38px', width: 'auto', display: 'block' }}
+            />
+          </Link>
+
+          <nav className={styles.nav} role="navigation" aria-label="Main navigation">
+            {ENGLISH_NAV.map((l) => (
+              <Link key={l.href} href={l.href} className={styles.navLink} aria-current={pathname === l.href ? 'page' : undefined}>
+                {l.label}
+              </Link>
+            ))}
+            <Link href={dutch} className={styles.navLink} hrefLang="nl" lang="nl">
+              Nederlands
+            </Link>
+          </nav>
+
+          <div className={styles.actions}>
+            <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.phoneLink} id="nav-phone-cta" aria-label={`Call now: ${SITE_CONFIG.phone}`}>
+              <svg className={styles.phoneIcon} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
+              </svg>
+              <span>{SITE_CONFIG.phone}</span>
+            </a>
+            {/* Same link and id as the Dutch menu's quote button. The form behind it is Dutch;
+                "(in Dutch)" does not fit in the button, so it is in the tooltip and the mobile menu. */}
+            <Link href="/afspraak" className={styles.ctaBtn} id="nav-offerte-cta" title="The quote form is in Dutch">
+              Request a quote
+            </Link>
+          </div>
+
+          <button
+            className={`${styles.hamburger} ${mobileOpen ? styles.hamburgerOpen : ''}`}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
+            <span /><span /><span />
+          </button>
+        </div>
+
+        {mobileOpen && (
+          <>
+            <div className={styles.mobileOverlay} onClick={() => setMobileOpen(false)} aria-hidden="true" />
+            <div className={`${styles.mobileDrawer} ${styles.mobileDrawerOpen}`} role="dialog" aria-modal="true" aria-label="Navigation menu">
+              <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.mobilePhone} onClick={() => setMobileOpen(false)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
+                </svg>
+                Call now: {SITE_CONFIG.phone}
+              </a>
+              <div className={styles.mobileSection}>
+                <div className={styles.mobileSectionTitle}>Services</div>
+                {ENGLISH_NAV.map((l) => (
+                  <Link key={l.href} href={l.href} className={styles.mobileLink} onClick={() => setMobileOpen(false)}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+              <div className={styles.mobileDivider} />
+              <Link href="/afspraak" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>
+                {inDutch('Book an appointment')}
+              </Link>
+              <Link href={dutch} className={styles.mobileLink} hrefLang="nl" lang="nl" onClick={() => setMobileOpen(false)}>
+                Nederlands
+              </Link>
+            </div>
+          </>
+        )}
+      </header>
+    );
+  }
 
   return (
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>

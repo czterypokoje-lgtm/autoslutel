@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import type { Lang } from '@/config/english';
 import styles from './BrandsLogoGrid.module.css';
 
 interface BrandsLogoGridProps {
@@ -12,6 +13,8 @@ interface BrandsLogoGridProps {
    * one row on desktop, two on tablet, four on a phone.
    */
   initiallyVisible?: number;
+  /** Language of the grid's own labels. The brand pages it links to are Dutch. */
+  lang?: Lang;
 }
 
 export const BRANDS_WITH_LOGOS = [
@@ -57,9 +60,11 @@ export default function BrandsLogoGrid({
   subtitle,
   hideSeoHeader = false,
   initiallyVisible = 8,
+  lang = 'nl',
 }: BrandsLogoGridProps) {
+  const en = lang === 'en';
   // Build-time check for localization safety (prevent German/English leaks on Dutch pages)
-  if (process.env.NODE_ENV !== 'production') {
+  if (!en && process.env.NODE_ENV !== 'production') {
     const textToCheck = `${title || ''} ${subtitle || ''}`;
     if (textToCheck && (textToCheck.includes('Welche') || textToCheck.includes('Marken') || textToCheck.includes('What') || textToCheck.includes('brands'))) {
       console.warn('BrandsLogoGrid: Possible language leak detected. Component text appears to be non-Dutch.');
@@ -89,7 +94,7 @@ export default function BrandsLogoGrid({
            */}
           <Image
             src="/images/technician_pointing.jpg"
-            alt="Autosleutel specialist wijst naar merken"
+            alt={en ? 'Car key specialist pointing at the car makes' : 'Autosleutel specialist wijst naar merken'}
             width={500}
             height={600}
             className={styles.heroImg}
@@ -111,7 +116,7 @@ export default function BrandsLogoGrid({
 
           <ul className={styles.brandsLogoGrid}>
             {lead.map((brand) => (
-              <BrandCard key={brand.slug} brand={brand} />
+              <BrandCard key={brand.slug} brand={brand} en={en} />
             ))}
           </ul>
 
@@ -131,14 +136,14 @@ export default function BrandsLogoGrid({
                   * many logos we hold artwork for.
                   */}
                 <span className={styles.moreOpen}>
-                  Nog {rest.length} merken tonen
+                  {en ? `Show ${rest.length} more makes` : `Nog ${rest.length} merken tonen`}
                 </span>
-                <span className={styles.moreClose}>Minder merken tonen</span>
+                <span className={styles.moreClose}>{en ? 'Show fewer makes' : 'Minder merken tonen'}</span>
               </summary>
 
               <ul className={`${styles.brandsLogoGrid} ${styles.restGrid}`}>
                 {rest.map((brand) => (
-                  <BrandCard key={brand.slug} brand={brand} />
+                  <BrandCard key={brand.slug} brand={brand} en={en} />
                 ))}
               </ul>
             </details>
@@ -150,7 +155,7 @@ export default function BrandsLogoGrid({
   );
 }
 
-function BrandCard({ brand }: { brand: (typeof BRANDS_WITH_LOGOS)[number] }) {
+function BrandCard({ brand, en = false }: { brand: (typeof BRANDS_WITH_LOGOS)[number]; en?: boolean }) {
   return (
     <li className={styles.brandLogoItem}>
       <Link
@@ -166,7 +171,7 @@ function BrandCard({ brand }: { brand: (typeof BRANDS_WITH_LOGOS)[number] }) {
           height={48}
           loading="lazy"
         />
-        <span className={styles.brandLogoName}>{brand.name} sleutel bijmaken</span>
+        <span className={styles.brandLogoName}>{brand.name} {en ? 'car keys' : 'sleutel bijmaken'}</span>
       </Link>
     </li>
   );

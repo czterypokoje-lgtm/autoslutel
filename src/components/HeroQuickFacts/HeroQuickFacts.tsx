@@ -1,4 +1,5 @@
 import { ARRIVAL } from '@/config/arrival';
+import type { Lang } from '@/config/english';
 import styles from './HeroQuickFacts.module.css';
 
 /*
@@ -10,7 +11,24 @@ import styles from './HeroQuickFacts.module.css';
  * The price is passed in (each service has its own, from SITE_CONFIG.prices) and
  * the arrival time comes from src/config/arrival.ts, so neither is typed here.
  */
-export default function HeroQuickFacts({ price, tone = 'light' }: { price?: string; tone?: 'light' | 'dark' }) {
+export default function HeroQuickFacts({ price, tone = 'light', lang = 'nl' }: { price?: string; tone?: 'light' | 'dark'; lang?: Lang }) {
+  if (lang === 'en') {
+    return (
+      <div className={`${styles.facts} ${tone === 'dark' ? styles.dark : ''}`}>
+        <ul className={styles.list}>
+          <li>
+            <strong>On site within {ARRIVAL}</strong>
+          </li>
+          {price ? (
+            <li>
+              <strong>{price}</strong>, fixed price in advance
+            </li>
+          ) : null}
+          <li>Available 24/7</li>
+        </ul>
+      </div>
+    );
+  }
   return (
     <div className={`${styles.facts} ${tone === 'dark' ? styles.dark : ''}`}>
       <ul className={styles.list}>

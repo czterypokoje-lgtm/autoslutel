@@ -9,6 +9,7 @@ import { SERVICE_REGIONS } from '@/config/regions';
 import { BLOG_POSTS, REDIRECTED_BLOG_SLUGS } from '@/config/services';
 import { lastModifiedFor } from '@/lib/contentDates';
 import { PROBLEM_PAGES, problemHref } from '@/config/problemPages';
+import { DUTCH_PAGES } from '@/config/english';
 import fs from 'fs';
 import path from 'path';
 import { cityPath } from '@/config/cityUrls';
@@ -76,6 +77,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: lastModifiedFor(problemHref(p), 'static'),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
+  }));
+
+  // 1c. The English versions of four pages (src/config/english.ts), dated by
+  // their Dutch original. The hreflang pairs are in each page's <head>.
+  const englishPages = Object.entries(DUTCH_PAGES).map(([en, nl]) => ({
+    url: `${base}${en}`,
+    lastModified: lastModifiedFor(nl, 'static'),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
   }));
 
   // 2. Service Pages
@@ -158,6 +168,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...corePages,
     ...problemPages,
+    ...englishPages,
     ...servicePages,
     ...regionPages,
     ...cityPages,

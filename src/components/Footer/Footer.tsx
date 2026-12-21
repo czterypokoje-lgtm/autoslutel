@@ -5,6 +5,7 @@ import styles from './Footer.module.css';
 import { SITE_CONFIG, WHATSAPP_URL, isBtwConfigured } from '@/config/site.config';
 import { BRANDS } from '../../config/brands';
 import { BRAND_COUNT } from '@/config/brands';
+import { ENGLISH_NAV, inDutch, type Lang } from '@/config/english';
 
 const diensten = [
   ['Autosleutel Bijmaken', '/diensten/autosleutel-bijmaken'],
@@ -64,7 +65,87 @@ const spoed = [
   ['24/7 Spoedhulp', '/diensten/auto-slotenmaker'],
 ];
 
-export default function Footer() {
+/*
+ * The footer of the English pages. The Dutch one is a hundred Dutch links to
+ * Dutch pages; this keeps what an English visitor can use -- who we are, how
+ * to reach us, the opening hours, the legal pages -- translated, and links the
+ * other English pages.
+ */
+function EnglishFooter() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className={styles.footer} lang="en">
+      <div className={styles.footerGrid}>
+        <div>
+          <div className={styles.footerBrand}>
+            <Image
+              src="/images/logo/autosleutel24-logo-footer-wit-utrecht.webp"
+              alt="Autosleutel24 logo (white)"
+              width={160}
+              height={42}
+              style={{ height: '42px', width: 'auto', display: 'block' }}
+            />
+          </div>
+          <p className={styles.footerDesc}>Mobile car key specialist for all makes: car key lost, broken or a spare key, and cars opened without damage. On site within 30-60 min, 24/7. We come to you in Amsterdam, Utrecht, Almere, The Hague, Rotterdam, Arnhem, Amersfoort, Hilversum, Nijmegen and Apeldoorn, and throughout the provinces of Utrecht, North Holland, South Holland, Gelderland and Flevoland.</p>
+          <div className={styles.footerBadges}>
+            <span>KVK: {SITE_CONFIG.kvk}</span>
+            {isBtwConfigured() && <span>VAT: {SITE_CONFIG.btw}</span>}
+            <span>{SITE_CONFIG.rating} ★ Google</span>
+            <span>12-month warranty</span>
+          </div>
+          <div className={styles.footerContact}>
+            <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a>
+            <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+            <span className={styles.hours}>Available 24/7</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 className={styles.colTitle}>In English</h3>
+          <ul className={styles.linkList}>
+            {ENGLISH_NAV.map((l) => (
+              <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className={styles.colTitle}>Opening hours</h3>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', color: 'rgba(255,255,255,0.65)' }}>
+            <tbody>
+              {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
+                <tr key={day} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <td style={{ padding: '0.35rem 0', fontWeight: 500 }}>{day}</td>
+                  <td style={{ padding: '0.35rem 0', textAlign: 'right', color: 'var(--orange-400)', fontWeight: 600 }}>Open 24 hours</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className={styles.bottomBar}>
+        <div className={styles.bottomInner}>
+          <p>© {year} {SITE_CONFIG.fullName}. All rights reserved.</p>
+          <p style={{ fontSize: '0.75rem', opacity: 0.75 }}>
+            {SITE_CONFIG.name} is an independent specialist and is not affiliated with the car makes mentioned. Brand names and logos are the property of their respective manufacturers.
+          </p>
+          <div className={styles.bottomLinks}>
+            <Link href="/privacybeleid">{inDutch('Privacy policy')}</Link>
+            <Link href="/cookiebeleid">{inDutch('Cookie policy')}</Link>
+            <Link href="/algemene-voorwaarden">{inDutch('Terms and conditions')}</Link>
+            {/* Lets visitors change or withdraw consent (AVG art. 7 lid 3) */}
+            <ConsentPreferencesButton lang="en" />
+            <Link href="/contact">{inDutch('Contact')}</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
+  if (lang === 'en') return <EnglishFooter />;
   const year = new Date().getFullYear();
   return (
     <>

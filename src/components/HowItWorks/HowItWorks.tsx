@@ -1,14 +1,18 @@
 import Image from 'next/image';
 import styles from './HowItWorks.module.css';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import type { Lang } from '@/config/english';
 
 interface HowItWorksProps {
   cityName?: string;
   brandName?: string;
   variant?: 'default' | 'akl' | 'ignition' | 'lockout';
+  /** English exists for the 'akl' variant only, the one /en/car-key-lost shows. */
+  lang?: Lang;
 }
 
-export default function HowItWorks({ cityName, brandName, variant = 'default' }: HowItWorksProps = {}) {
+export default function HowItWorks({ cityName, brandName, variant = 'default', lang = 'nl' }: HowItWorksProps = {}) {
+  const en = lang === 'en';
   const cityText = cityName ? ` in ${cityName}` : '';
   const cityTextLoc = cityName ? ` op locatie in ${cityName}` : ' op locatie';
   const brandText = brandName ? ` ${brandName}` : '';
@@ -16,7 +20,32 @@ export default function HowItWorks({ cityName, brandName, variant = 'default' }:
   let steps = [];
   let sectionTitle = `Zo werkt Autosleutel24${brandText}${cityText} - in 3 stappen`;
 
-  if (variant === 'akl') {
+  if (variant === 'akl' && en) {
+    sectionTitle = 'Immediate help with lost keys - in 3 steps';
+    steps = [
+      {
+        imgSrc: '/images/steps/akl_step1_1786439600179.webp',
+        alt: 'Keys lost in the Netherlands',
+        step: 'Step 1',
+        title: 'Keys lost? Don’t panic',
+        desc: 'Check that your car is parked safely and contact us via WhatsApp or phone. We give you a price for our help straight away.',
+      },
+      {
+        imgSrc: '/images/steps/akl_step2_1786439617601.webp',
+        alt: 'Technician on site, on location',
+        step: 'Step 2',
+        title: 'Technician on site, on location',
+        desc: 'We come to your location with our equipped service van. You save high towing costs, because your car does not need to be towed away.',
+      },
+      {
+        imgSrc: '/images/steps/akl_step3_1786439623637.webp',
+        alt: 'New key programmed',
+        step: 'Step 3',
+        title: 'New key & old one erased',
+        desc: 'We open your car without damage, make a new key and immediately erase the lost key from the car computer’s memory, for your security.',
+      },
+    ];
+  } else if (variant === 'akl') {
     sectionTitle = `Direct hulp bij verloren sleutels${cityText} - in 3 stappen`;
     steps = [
       {
@@ -138,10 +167,10 @@ export default function HowItWorks({ cityName, brandName, variant = 'default' }:
       
       <div className={styles.ctaWrapper}>
         <a href={`tel:${SITE_CONFIG.phoneTel}`} className="btn btn-primary btn-lg">
-          Direct Hulp Bellen
+          {en ? 'Call for immediate help' : 'Direct Hulp Bellen'}
         </a>
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.waBtn}>
-          WhatsApp voor Direct Hulp
+          {en ? 'WhatsApp for immediate help' : 'WhatsApp voor Direct Hulp'}
         </a>
       </div>
     </section>

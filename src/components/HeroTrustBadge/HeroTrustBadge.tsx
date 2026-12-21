@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
+import type { Lang } from '@/config/english';
 import styles from './HeroTrustBadge.module.css';
 
 /**
@@ -8,7 +9,7 @@ import styles from './HeroTrustBadge.module.css';
  * linked below. Never show avatars, names or testimonial text here — the
  * previous version used stock photos as if they were customers.
  */
-export default function HeroTrustBadge() {
+export default function HeroTrustBadge({ lang = 'nl' }: { lang?: Lang } = {}) {
   return (
     <a
       className={styles.badgeContainer}
@@ -35,7 +36,7 @@ export default function HeroTrustBadge() {
           </div>
         </div>
         <span className={styles.label}>
-          Google-reviews — bekijk op Google
+          {lang === 'en' ? 'Google reviews — view on Google' : 'Google-reviews — bekijk op Google'}
         </span>
       </div>
     </a>

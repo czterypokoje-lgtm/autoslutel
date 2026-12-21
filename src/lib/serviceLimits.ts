@@ -102,11 +102,42 @@ export function serviceLimit(
   make: string | null | undefined,
   year: string | number | null | undefined,
   scenario: LimitScenario,
+  /** 'en' for the English pages: the same verdicts, translated. */
+  lang: 'nl' | 'en' = 'nl',
 ): LimitVerdict {
   if (!make) return { status: 'ok' };
 
   const y = typeof year === 'number' ? year : parseInt(String(year ?? ''), 10);
   if (!Number.isFinite(y) || y < 1900 || y > 2100) return { status: 'ok' };
+
+  if (lang === 'en') {
+    if (y < OLDEST_YEAR) {
+      return {
+        status: 'unavailable',
+        title: `Built before ${OLDEST_YEAR} — we cannot help with this car`,
+        detail:
+          'We no longer work on cars from before 2000: we do not carry the equipment those older systems need. A traditional locksmith or the brand dealer can help you with this.',
+      };
+    }
+    if (isMercedes(make) && y >= MERCEDES_FBS4_FROM) {
+      return {
+        status: 'unavailable',
+        title: 'Mercedes with FBS4 — dealer only',
+        detail:
+          'Mercedes models from around 2013/2014 use the FBS4 system. With it, the keys are bound to the car in such a way that both a spare key and all keys lost can only be done by Mercedes itself. We cannot solve this for you, and would rather point you there straight away than have you wait for us.',
+      };
+    }
+    if (isVolkswagen(make) && scenario === 'akl' && y >= VW_AKL_ORDER_FROM) {
+      return {
+        status: 'lead-time',
+        title: 'Possible, but not the same day',
+        lead: '2-4 working days',
+        detail:
+          'If you have lost all the keys to a Volkswagen of this year, the new key has to be ordered from the dealer as an original part. We then program it at your location as usual, but allow 2 to 4 working days. Do you still have a working key and want another one? We do that the same day.',
+      };
+    }
+    return { status: 'ok' };
+  }
 
   if (y < OLDEST_YEAR) {
     return {

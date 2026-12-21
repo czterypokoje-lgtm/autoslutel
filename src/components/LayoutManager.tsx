@@ -6,6 +6,7 @@ import Navigation from '@/components/Navigation/Navigation';
 import Footer from '@/components/Footer/Footer';
 import UrgencyBanner from '@/components/UrgencyBanner/UrgencyBanner';
 import StickyCallBar from '@/components/StickyCallBar/StickyCallBar';
+import { isEnglishPath } from '@/config/english';
 
 /*
  * The CRM is not a page of the website.
@@ -22,10 +23,12 @@ export function GlobalHeader() {
   const pathname = usePathname() || '';
   if (isCrm(pathname)) return null;
 
+  // The English pages (/en/…) get the same chrome in English; see src/config/english.ts.
+  const lang = isEnglishPath(pathname) ? 'en' : 'nl';
   return (
     <>
-      <UrgencyBanner />
-      <Navigation />
+      <UrgencyBanner lang={lang} />
+      <Navigation lang={lang} />
     </>
   );
 }
@@ -34,7 +37,7 @@ export function GlobalFooter() {
   const pathname = usePathname() || '';
   if (isCrm(pathname)) return null;
 
-  return <Footer />;
+  return <Footer lang={isEnglishPath(pathname) ? 'en' : 'nl'} />;
 }
 
 /** Chrome that has no business on an internal panel. */
@@ -48,5 +51,5 @@ export function GlobalStickyBar() {
   const pathname = usePathname() || '';
   if (isCrm(pathname)) return null;
 
-  return <StickyCallBar />;
+  return <StickyCallBar lang={isEnglishPath(pathname) ? 'en' : 'nl'} />;
 }
