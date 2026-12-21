@@ -18,6 +18,7 @@ import { getBaseLocalBusinessSchema } from '@/utils/schema';
 import { captionFromFilename } from '@/lib/imageCaption';
 import { isFlyer } from '@/lib/jobPhotos';
 import { brandLimitNotice } from '@/lib/serviceLimits';
+import { CAR_PHOTO_CREDITS } from '@/config/carPhotoCredits';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta/GoogleReviewsCta';
 import LeadCaptureForm from '@/components/LeadCaptureForm/LeadCaptureForm';
 import HowItWorks from '@/components/HowItWorks/HowItWorks';
@@ -153,8 +154,18 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
 
   // Check if a specific car photo exists for this brand
   const extensions = ['.jpg', '.avif', '.webp', '.png', '.jpeg'];
-  let carPhotoSrc = `/images/merken/bmw_car_placeholder.webp`;
-  
+  // No BMW stand-in on other makes: fall back to one of our own job photos of
+  // this make, and show no photo at all when we have none.
+  let carPhotoSrc: string | null = null;
+  try {
+    const own = fs.readdirSync(path.join(process.cwd(), 'public', 'images', 'merken'))
+      .filter((f) => f.startsWith(`${brand.slug}-autosleutel-`) && !isFlyer(f))
+      .sort()[0];
+    if (own) carPhotoSrc = `/images/merken/${own}`;
+  } catch {
+    // ignore
+  }
+
   for (const ext of extensions) {
     const carPhotoPathLocal = path.join(process.cwd(), 'public', 'images', 'cars', `${brand.slug}${ext}`);
     if (fs.existsSync(carPhotoPathLocal)) {
@@ -522,9 +533,16 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
                 </ul>
               </div>
 
+              {carPhotoSrc && (
               <div className="timpson-image-wrap" style={{ flex: '1 1 0%', width: '100%', position: 'relative', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.08)', backgroundColor: '#fff' }}>
                 <Image src={carPhotoSrc} alt={`${brand.name} car`} width={800} height={600} style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }} />
+                {carPhotoSrc.startsWith('/images/cars/') && CAR_PHOTO_CREDITS[brand.slug] && (
+                  <p style={{ margin: 0, padding: '0.35rem 0.6rem', fontSize: '0.7rem', color: '#64748b' }}>
+                    Foto: <a href={CAR_PHOTO_CREDITS[brand.slug].url} target="_blank" rel="noopener nofollow" style={{ color: 'inherit' }}>{CAR_PHOTO_CREDITS[brand.slug].author}</a>, {CAR_PHOTO_CREDITS[brand.slug].license}
+                  </p>
+                )}
               </div>
+              )}
             </div>
 
             {/* Bottom: Action Buttons */}

@@ -1,0 +1,26 @@
+// Credits for the free-licensed brand car photos in public/images/cars (Wikimedia Commons).
+// CC BY / CC BY-SA require naming the author and licence next to the photo.
+export const CAR_PHOTO_CREDITS: Record<string, { author: string; license: string; url: string }> = {
+  'alfa-romeo': { author: 'EurovisionNim', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:2017_Alfa_Romeo_Giulietta_(940_Series_3)_Super_hatchback_(2018-10-19)_01.jpg' },
+  'bentley': { author: 'Alexander-93', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Bentley_Continental_GT_(4th_gen.)_IMG_0556.jpg' },
+  'chery': { author: 'Captainmorlypogi1959', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Chery_Tiggo_7_Pro_Hybrid_2025.jpg' },
+  'chevrolet': { author: 'Alexander-93', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Chevrolet_Spark_(M400)_Facelift_IMG_9084.jpg' },
+  'dacia': { author: 'Vauxford', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:2021_Dacia_Sandero_Stepway_Prestige_TCE_1.0_Front.jpg' },
+  'daewoo': { author: 'ИринаЯ', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:DAEWOO_Matiz_(Saratov).jpg' },
+  'daf': { author: 'Lav Ulv', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:DAF_XF_Euro6_460_4X2_(XF_106).jpg' },
+  'daihatsu': { author: 'Trop86', license: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Daihatsu_Sirion_161809.jpg' },
+  'dodge': { author: 'Pierre André Leclercq', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Dodge_Challenger_Et%C3%A92016.jpg' },
+  'infiniti': { author: 'Tino Rossini', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:2014_Infiniti_Q50_2.jpg' },
+  'isuzu': { author: 'Matti Blume', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:GIMS_2024,_Le_Grand-Saconnex_(GIMS0114).jpg' },
+  'iveco': { author: 'Vauxford', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:2014_Iveco_Daily_35_S13_MWB_2.3.jpg' },
+  'jaguar': { author: 'Alexander-93', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Jaguar_F-Pace_IMG_8000.jpg' },
+  'lancia': { author: 'Overlaet', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Lancia_Ypsilon_Grigio_Argento_(front_quarter).jpg' },
+  'maserati': { author: 'nakhon100', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Maserati_Ghibli_(14236743762).jpg' },
+  'rolls-royce': { author: 'ermell', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Monaco-Rolls-Royce-4071031.jpg' },
+  'rover': { author: 'Samuli Silvennoinen', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Rover_75.jpg' },
+  'saab': { author: 'Calreyn88', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:2008_Saab_9-3_Turbo_X.jpg' },
+  'smart': { author: 'MB-one', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Smart_fortwo_Cabrio_electric,_IAA_2017,_Frankfurt_(1Y7A1891).jpg' },
+  'ssangyong': { author: 'Alexander Migl', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Ssangyong_Korando_e-Motion_IMG_6214.jpg' },
+  'subaru': { author: 'Navigator84', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Subaru_Forester_SK_China_2019-03-14.jpg' },
+  'tesla': { author: 'Alexander-93', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg' },
+};
