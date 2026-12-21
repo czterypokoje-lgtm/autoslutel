@@ -30,6 +30,8 @@ import styles from '@/app/diensten/[slug]/page.module.css';
 import fs from 'fs';
 import path from 'path';
 import { cityPath } from '@/config/cityUrls';
+import { DIENSTEN_EN, SERVICE_HEADINGS_EN } from '@/config/diensten.en';
+import { inDutch, type Lang } from '@/config/english';
 
 /*
  * The whole service page, as a component two routes can render.
@@ -46,10 +48,18 @@ import { cityPath } from '@/config/cityUrls';
  * breadcrumb and element id has to name the URL the reader is actually on,
  * not the slug the content is filed under.
  */
-export default function ServiceLayout({ slug, basePath }: { slug: string; basePath: string }) {
-  const service = DIENSTEN.find(s => s.slug === slug);
+/*
+ * `lang="en"` renders the English version (src/config/english.ts). Only the
+ * all-keys-lost service has one (src/config/diensten.en.ts), so the English
+ * text below covers the sections that service shows; any other slug in
+ * English is a 404 rather than a page half in Dutch.
+ */
+export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: string; basePath: string; lang?: Lang }) {
+  const en = lang === 'en';
+  const service = (en ? DIENSTEN_EN : DIENSTEN).find(s => s.slug === slug);
   if (!service) notFound();
-  const headings = headingsFor(service.slug, service.title);
+  const headings = en ? SERVICE_HEADINGS_EN[service.slug] : headingsFor(service.slug, service.title);
+  if (!headings) notFound();
 
   const p1Cities = CITIES.filter(c => c.priority === 'P1').slice(0, 8);
   const popularBrands = BRANDS.filter(b => b.priority === 'P1').slice(0, 8);
@@ -98,7 +108,13 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
   } catch (e) {}
 
   // Dynamic scenarios for better SEO & human tone
-  const bulletItems = isLost ? [
+  const bulletItems = isLost && en ? [
+    { strong: 'All keys lost and no spare key:', text: 'We open the car without damage if it is locked, read out the key code and make a new key on the spot. There is no need to tow it to the dealer.' },
+    { strong: 'Key lost or stolen:', text: 'The lost key is erased from the car’s memory, so nobody can start or drive the car with it any more.' },
+    { strong: 'Key lost in the street, at work or in a car park:', text: 'We come to where the car is. You do not have to walk back or have the car towed away.' },
+    { strong: 'Smart key or keyless key lost:', text: 'We also make and program proximity and keyless keys on the spot.' },
+    { strong: 'Key locked in the car and no spare anywhere:', text: 'First we open the car without damage, then, if needed, we make a new key straight away.' }
+  ] : isLost ? [
     { strong: 'Alle sleutels kwijt en geen reservesleutel:', text: 'Wij openen de auto schadevrij als hij op slot zit, lezen de sleutelcode uit en maken ter plaatse een nieuwe sleutel. Slepen naar de dealer is niet nodig.' },
     { strong: 'Sleutel verloren of gestolen:', text: 'De verloren sleutel wordt uit het geheugen van de auto gewist, zodat niemand er nog mee kan starten of rijden.' },
     { strong: 'Sleutel kwijt op straat, bij uw werk of in een parkeergarage:', text: 'Wij komen naar de plek waar de auto staat. U hoeft niet terug te lopen of de auto te laten wegslepen.' },
@@ -139,7 +155,9 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
     // No folder for this service yet.
   }
 
-  const pricingHeaders = ['Dienst / Sleuteltype', 'Kenmerken', 'Onze tarieven', 'Dealer Prijs'];
+  const pricingHeaders = en
+    ? ['Service / Key type', 'Features', 'Our prices', 'Dealer price']
+    : ['Dienst / Sleuteltype', 'Kenmerken', 'Onze tarieven', 'Dealer Prijs'];
 
   /*
    * A service with its own price rows shows only those. The generic table
@@ -182,8 +200,13 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.domain },
-      { '@type': 'ListItem', position: 2, name: 'Diensten', item: `${SITE_CONFIG.domain}/diensten` },
-      { '@type': 'ListItem', position: 3, name: service.title, item: `${SITE_CONFIG.domain}${basePath}` },
+      // The English page has no English services overview to sit under.
+      ...(en
+        ? [{ '@type': 'ListItem', position: 2, name: service.title, item: `${SITE_CONFIG.domain}${basePath}` }]
+        : [
+            { '@type': 'ListItem', position: 2, name: 'Diensten', item: `${SITE_CONFIG.domain}/diensten` },
+            { '@type': 'ListItem', position: 3, name: service.title, item: `${SITE_CONFIG.domain}${basePath}` },
+          ]),
     ],
   };
 
@@ -214,16 +237,17 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
           <SplitHero
             crumbs={[
               { label: 'Home', href: '/' },
-              { label: 'Diensten', href: '/diensten' },
+              ...(en ? [] : [{ label: 'Diensten', href: '/diensten' }]),
               { label: service.title },
             ]}
             titleTop={service.h1.includes('—') ? service.h1.split('—')[0].trim() : service.h1}
             titleAccent={service.h1.includes('—') ? service.h1.split('—').slice(1).join('—').trim() : undefined}
             lead={service.intro}
-            facts={<HeroQuickFacts price={service.priceFrom} />}
+            facts={<HeroQuickFacts price={service.priceFrom} lang={lang} />}
             image={service.heroImage}
+            lang={lang}
           >
-            <VehicleWizard fallback={<LeadCaptureForm phone={SITE_CONFIG.phone} theme="light" />} />
+            <VehicleWizard lang={lang} fallback={<LeadCaptureForm phone={SITE_CONFIG.phone} theme="light" lang={lang} />} />
           </SplitHero>
         ) : (
           <section
@@ -291,11 +315,61 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
           />
         )}
 
-        <VerifiedReviewBanner />
+        <VerifiedReviewBanner lang={lang} />
 
         <BrandsMarquee />
 
         {/* ── TRUST FEATURE CARDS ───────────────────────────────────────────── */}
+        {en ? (
+        <FeatureCards
+          lang="en"
+          title={`Your specialist for ${headings.topic}`}
+          subtitle={<><span style={{ color: '#f97316' }}>AutoSleutel24</span> solves it quickly for you, right on location.</>}
+          videoHeading="How it works — in 40 seconds (video in Dutch)"
+          features={[
+              {
+                id: 'feature-1',
+                icon: <Image src="/images/icon_van.webp" alt="Mobile service" width={90} height={90} style={{ borderRadius: '12px' }} />,
+                title: 'Car Key Lost? Immediate Help',
+                description: 'We come straight to your location for repair or replacement.',
+                linkText: inDutch('More about our mobile service'),
+                linkUrl: '/diensten'
+              },
+              {
+                id: 'feature-2',
+                icon: <Image src="/images/icon_map.webp" alt="Local and nearby" width={90} height={90} style={{ borderRadius: '12px' }} />,
+                title: 'Car Locked? Opened Without Damage',
+                description: `On site within ${ARRIVAL}. Our local technician is always nearby.`,
+                linkText: 'Find a technician',
+                linkUrl: '#contact'
+              },
+              {
+                id: 'feature-3',
+                icon: <Image src="/images/icon_price.webp" alt="Fixed price" width={90} height={90} style={{ borderRadius: '12px' }} />,
+                title: 'Fixed price in advance',
+                description: 'No surprises afterwards. You know exactly what you will pay before we start.',
+                linkText: inDutch('See our prices'),
+                linkUrl: '/prijzen'
+              },
+              {
+                id: 'feature-4',
+                icon: <Image src="/images/icon_car_check.webp" alt="Warranty" width={90} height={90} style={{ borderRadius: '12px' }} />,
+                title: '12 Months Warranty',
+                description: 'We give a full 12-month warranty on all our keys as standard.',
+                linkText: inDutch('See where we provide our service'),
+                linkUrl: '/steden'
+              },
+              {
+                id: 'feature-5',
+                icon: <Image src="/images/icon_insurance.webp" alt="24/7 emergency help" width={90} height={90} style={{ borderRadius: '12px' }} />,
+                title: '24/7 Emergency Help, Call Now',
+                description: '12 months warranty on our work. Available day and night for every emergency.',
+                linkText: 'Call now',
+                linkUrl: `tel:${SITE_CONFIG.phoneTel}`
+              }
+            ]}
+          />
+        ) : (
         <FeatureCards 
           title={`Uw specialist voor ${headings.topic}`}
           subtitle={<><span style={{ color: '#f97316' }}>AutoSleutel24</span> lost het snel voor u op, direct op locatie.</>}
@@ -342,9 +416,10 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
               }
             ]}
           />
+        )}
 
         {/* ── HOW IT WORKS (Full width under hero) ── */}
-        <HowItWorks variant={howItWorksVariant} />
+        <HowItWorks variant={howItWorksVariant} lang={lang} />
 
         {/* ── CONTENT SECTION ─────────────────────────────────────── */}
         <section className={styles.section}>
@@ -353,7 +428,7 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
               <div className={styles.mainContent}>
 
                 {/* Not sure this is the right service? The problem page sorts that out first. */}
-                {problemPagesForService(service.slug).length > 0 && (
+                {!en && problemPagesForService(service.slug).length > 0 && (
                   <p style={{ margin: 0 }}>
                     Liever beginnen bij uw probleem?{' '}
                     {problemPagesForService(service.slug).map((p, i) => (
@@ -384,9 +459,15 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                   <h2>{headings.when}</h2>
                   {/* The direct answer, as ordinary text in the body. It used to be a boxed block in the hero, which pushed the call buttons down; here it still answers the question for anyone (or anything) reading the page. */}
                   {service.directAnswer && <p>{service.directAnswer}</p>}
+                  {en ? (
+                  <p>
+                    Problems with car locks or car keys always happen at an inconvenient moment. At {SITE_CONFIG.name} we understand how frustrating and stressful that is. Our specialist technicians are ready for you day and night, and every day they solve the situations below for customers, without damage:
+                  </p>
+                  ) : (
                   <p>
                     Problemen met autovergrendeling of autosleutels doen zich altijd op een ongelegen moment voor. Bij {SITE_CONFIG.name} begrijpen wij hoe frustrerend en stressvol dit is. Onze gespecialiseerde monteurs staan dag en nacht voor u klaar en lossen onderstaande situaties dagelijks schadevrij voor u op:
                   </p>
+                  )}
                   <ul className={styles.bulletList}>
                     {bulletItems.map((item, idx) => (
                       <li key={idx}>
@@ -443,9 +524,15 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                 ) : (
                   <div>
                     <h2>{headings.cost}</h2>
+                    {en ? (
+                    <p>
+                      We believe in fair, clear prices with no hidden costs afterwards. Because we work directly from our fully equipped mobile service vans, you save up to 50% with us compared with the official brand dealer — and you do not have to pay expensive towing costs!
+                    </p>
+                    ) : (
                     <p>
                       Wij geloven in eerlijke en heldere tarieven zonder verborgen kosten achteraf. Omdat wij rechtstreeks vanuit onze volledig uitgeruste mobiele servicebussen werken, bespaart u bij ons tot wel 50% vergeleken met de officiële merkdealer — én u hoeft geen dure wegsleepkosten te betalen!
                     </p>
+                    )}
                     <div className={styles.tableWrapper}>
                       <table className={styles.pricingTable}>
                         <thead>
@@ -473,21 +560,35 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                         </tbody>
                       </table>
                     </div>
+                    {en ? (
+                    <div className={styles.callout}>
+                      <strong>Transparency in advance:</strong> The exact price depends on your car’s make, model, year and key type. Contact us straight away by phone or WhatsApp and you will immediately receive a fixed quote from us, with no surprises afterwards.
+                    </div>
+                    ) : (
                     <div className={styles.callout}>
                       <strong>Transparantie vooraf:</strong> De exacte prijs is afhankelijk van uw automerk, model, bouwjaar en sleuteltype. Neem direct contact op via telefoon of WhatsApp en u ontvangt van ons direct een vaste prijsopgave zonder verrassingen achteraf.
                     </div>
+                    )}
                   </div>
                 )}
 
+                {en ? (
+                <div className={styles.callout}>
+                  <strong>Need help right now?</strong> Call{' '}
+                  <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ fontWeight: 800 }}>{SITE_CONFIG.phone}</a>
+                  {' '}or <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>send a WhatsApp message</a>: on site within {ARRIVAL}, price in advance.
+                </div>
+                ) : (
                 <div className={styles.callout}>
                   <strong>Direct hulp nodig?</strong> Bel{' '}
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ fontWeight: 800 }}>{SITE_CONFIG.phone}</a>
                   {' '}of <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>stuur een WhatsApp</a>: binnen {ARRIVAL} ter plaatse, prijs vooraf.
                 </div>
+                )}
 
                 {/* Section 2.5: SEO Image & Expert Description */}
                 <div>
-                  <h2>Professionele Mobiele Service — Direct Ter Plaatse</h2>
+                  <h2>{en ? 'Professional Mobile Service — Right on Location' : 'Professionele Mobiele Service — Direct Ter Plaatse'}</h2>
                   
                   {isLost ? null : slug === 'auto-openen-zonder-sleutel' ? (
                     <img 
@@ -562,30 +663,58 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                       style={{ width: '100%', borderRadius: '12px', margin: '1.25rem 0', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', objectFit: 'cover', aspectRatio: '16/9' }}
                     />
                   )}
+                  {en ? (
+                  <>
+                  <p>
+                    When you are dealing with a car lock problem or a broken key, a fast and expert solution is vital. Our mobile service vans work as high-tech workshops on wheels. They are equipped with the same advanced diagnostic equipment and key cutting machines as the official brand dealers. That means your vehicle does not need to be towed; we carry out the full service on your own driveway, at your workplace or on the side of the motorway.
+                  </p>
+                  <p>
+                    Our way of working is based on speed, craftsmanship and reliability. Where a garage often needs several working days or even weeks to order and program a new car key or ignition lock, we arrange it the same day in almost all cases. We read the security codes via the OBD2 diagnostic port, cut the key blade with laser precision and program the immobiliser (transponder) directly into your car’s engine management system.
+                  </p>
+                  </>
+                  ) : (
+                  <>
                   <p>
                     Wanneer u te maken krijgt met een autovergrendelingsprobleem of een kapotte sleutel, is een snelle en deskundige oplossing van vitaal belang. Onze mobiele servicebussen fungeren als rijdende high-tech werkplaatsen. Ze zijn uitgerust met dezelfde geavanceerde diagnoseapparatuur en sleutelslijpmachines als de officiële merkdealers. Hierdoor hoeft u uw voertuig niet op te laten slepen; wij voeren de volledige service direct op uw eigen oprit, op uw werkplek of langs de snelweg uit.
                   </p>
                   <p>
                     Onze werkwijze is gebaseerd op snelheid, vakmanschap en betrouwbaarheid. Waar een garage vaak meerdere werkdagen tot zelfs weken levertijd heeft voor het bestellen en inleren van een nieuwe autosleutel of contactslot, regelen wij dit in vrijwel alle gevallen dezelfde dag nog. Wij lezen de beveiligingscodes uit via de OBD2-diagnosepoort, frezen het sleutelblad met laserprecisie en programmeren de startonderbreker (transponder) direct in het motorregelsysteem van uw auto.
                   </p>
+                  </>
+                  )}
                 </div>
 
 
 
                 {/* Section 4: Welke Merken Bedienen Wij */}
                 <details style={{ margin: '2rem 0' }}>
+                  {en ? (
+                  <>
+                  <summary style={{ cursor: 'pointer', fontSize: '1.3rem', fontWeight: 800 }}>Which car makes do we cover for a lost car key?</summary>
+                  <BrandsLogoGrid
+                    lang="en"
+                    title="Your make? We make the key on the spot"
+                    subtitle="Our programming equipment and Lishi opening tools support more than 95% of all car makes on Dutch roads. Among others, we specialise in the makes below (each make’s page is in Dutch):"
+                  />
+                  </>
+                  ) : (
+                  <>
                   <summary style={{ cursor: 'pointer', fontSize: '1.3rem', fontWeight: 800 }}>{`Voor welke merken bieden wij ${service.title}?`}</summary>
                   <BrandsLogoGrid
                     title={isLost ? 'Uw merk? Wij maken de sleutel ter plaatse' : 'Voor welke automerken komen wij?'}
                     subtitle="Onze programmeerapparatuur en Lishi-openingsgereedschappen ondersteunen meer dan 95% van alle automerken op de Nederlandse wegen. Wij zijn specialist in onder andere:"
                   />
+                  </>
+                  )}
                 </details>
 
                 {/* Section 5: Waar Komen Wij */}
                 <div>
                   <h2>{headings.regions}</h2>
                   <p>
-                    Met een netwerk van aangesloten autosleutelspecialisten bedienen wij dagelijks een groot werkgebied in Nederland. Wij komen onder meer in:
+                    {en
+                      ? 'With a network of affiliated car key specialists, we serve a large area of the Netherlands every day. Among other places, we come to:'
+                      : 'Met een netwerk van aangesloten autosleutelspecialisten bedienen wij dagelijks een groot werkgebied in Nederland. Wij komen onder meer in:'}
                   </p>
                   {/* No arrival time per city here. city.travelTime read "30-60 min"
                       on 61 of 62 records — a constant wearing a data field's clothes,
@@ -602,7 +731,7 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                   </p>
                   {/* The other towns stay in the page, collapsed: a 60-item list was a large part of a 28,000px page. */}
                   <details>
-                    <summary style={{ cursor: 'pointer', fontWeight: 700, margin: '0.5rem 0' }}>Alle overige steden</summary>
+                    <summary style={{ cursor: 'pointer', fontWeight: 700, margin: '0.5rem 0' }}>{en ? 'All other cities' : 'Alle overige steden'}</summary>
                     <ul className={styles.bulletList}>
                       {CITIES.filter((c) => c.priority !== 'P1').map((c) => (
                         <li key={c.slug}>
@@ -615,11 +744,27 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                     </ul>
                   </details>
                   <p>
-                    <Link href="/steden" style={{ fontWeight: 700, color: '#f97316' }}>Bekijk ons volledige werkgebied per provincie en stad →</Link>
+                    <Link href="/steden" style={{ fontWeight: 700, color: '#f97316' }}>{en ? `${inDutch('See our full service area by province and city')} →` : 'Bekijk ons volledige werkgebied per provincie en stad →'}</Link>
                   </p>
                 </div>
 
                 {/* Section 5.5: Comprehensive Dutch SEO Guide */}
+                {en ? (
+                <details className="seo-article-block" style={{ marginTop: '3rem', marginBottom: '3rem' }}>
+                  <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Everything About a Lost Car Key: Mobile Service, Technology and Insurance</summary>
+                  <p>
+                    When you need help with <strong>{headings.topic}</strong>, you do not want to depend on long waiting times or expensive towing services from traditional garages. Our experienced mobile locksmiths come straight to your car 24 hours a day, 7 days a week, throughout the Netherlands. Whether you are at home on the driveway, at work or stranded by the roadside: we are on site within 30 minutes on average.
+                  </p>
+                  <h3>Advanced Equipment &amp; Opening Without Damage</h3>
+                  <p>
+                    We work exclusively with high-tech diagnostic equipment and original dealer tokens. To open car doors we use special Lishi 2-in-1 lock decoders, which open the lock through the cylinder without damage. Does a new key need to be programmed? Via the OBD2 diagnostic port we pair the new transponder chip or Keyless Go smart key directly with your car’s immobiliser.
+                  </p>
+                  <h3>Save Costs Compared with the Dealer &amp; 12 Months Warranty</h3>
+                  <p>
+                    Because we do not run expensive showrooms or logistics chains, you are often <strong>considerably better off</strong> with us than at the official brand dealer. A spare key costs €{SITE_CONFIG.prices.transponder} to €299 with us. For &quot;all keys lost&quot; you pay €299 to €500 (programming included). And because we come to you on location, you pay <strong>no towing costs</strong>! You get a 12-month written warranty on all our keys and repairs as standard.
+                  </p>
+                </details>
+                ) : (
                 <details className="seo-article-block" style={{ marginTop: '3rem', marginBottom: '3rem' }}>
                   <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Alles over {service.title}: Mobiele Service, Techniek en Verzekering</summary>
                   <p>
@@ -634,10 +779,11 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                     Doordat wij geen dure showrooms of logistieke ketens onderhouden, bent u bij ons vaak <strong>flink voordeliger uit</strong> dan bij de officiële merkdealer. Een reservesleutel kost bij ons €{SITE_CONFIG.prices.transponder},- tot €299,-. Bij "alle sleutels kwijt" betaalt u €299,- tot €500,- (inclusief programmeren). Bovendien komen wij naar u toe op locatie, dus u betaalt <strong>géén wegsleepkosten</strong>! U ontvangt standaard 12 maanden schriftelijke garantie op al onze sleutels en reparaties.
                   </p>
                 </details>
+                )}
 
                 {/* Section 6: FAQ Accordion */}
                 <div>
-                  <h2>Veelgestelde vragen over {headings.topic}</h2>
+                  <h2>{en ? `Frequently asked questions about ${headings.topic}` : `Veelgestelde vragen over ${headings.topic}`}</h2>
                   {service.faq.slice(0, 6).map((f, i) => (
                     <details key={i} className={styles.faqItem}>
                       <summary className={styles.faqQuestion}>
@@ -651,7 +797,7 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                   ))}
                   {service.faq.length > 6 && (
                     <details style={{ margin: '0.75rem 0' }}>
-                      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{`Nog ${service.faq.length - 6} vragen`}</summary>
+                      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{en ? `${service.faq.length - 6} more questions` : `Nog ${service.faq.length - 6} vragen`}</summary>
                       {service.faq.slice(6).map((f, i) => (
                     <details key={i} className={styles.faqItem}>
                       <summary className={styles.faqQuestion}>
@@ -672,15 +818,21 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
               {/* Sidebar */}
               <aside className={styles.sidebar}>
                 <div className={styles.sideCard}>
-                  <h3>Direct Hulp Nodig?</h3>
+                  <h3>{en ? 'Need Help Right Now?' : 'Direct Hulp Nodig?'}</h3>
+                  {en ? (
+                  <p>Call or WhatsApp us directly. We are available 24/7 and with you on location within {ARRIVAL} on average.</p>
+                  ) : (
                   <p>Bel of WhatsApp ons direct. Wij zijn 24/7 bereikbaar en gemiddeld binnen {SITE_CONFIG.responseTime} bij u op locatie.</p>
+                  )}
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.sidePhone} id={`svc-sidebar-${slug}-phone`}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-                    Bel: {SITE_CONFIG.phone}
+                    {en ? 'Call:' : 'Bel:'} {SITE_CONFIG.phone}
                   </a>
-                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.sideWa} id={`svc-sidebar-${slug}-wa`}>WhatsApp Direct</a>
+                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.sideWa} id={`svc-sidebar-${slug}-wa`}>{en ? 'WhatsApp us' : 'WhatsApp Direct'}</a>
                   <div className={styles.sideList}>
-                    {['Geen sleepkosten', 'Vaste prijs vooraf', 'Verzekeringsklare factuur', '12 maanden garantie', '24/7 beschikbaar'].map(item => (
+                    {(en
+                      ? ['No towing costs', 'Fixed price in advance', 'Invoice ready for your insurer', '12 months warranty', 'Available 24/7']
+                      : ['Geen sleepkosten', 'Vaste prijs vooraf', 'Verzekeringsklare factuur', '12 maanden garantie', '24/7 beschikbaar']).map(item => (
                       <div key={item} className={styles.sideListItem}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="14" height="14" style={{ color: '#22c55e', flexShrink: 0 }} aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                         <span>{item}</span>
@@ -694,24 +846,42 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
 
             {/* Bottom CTA block */}
             <div className={styles.ctaBlock}>
+              {en ? (
+              <>
+              <h2>Need help? Call our mobile emergency service</h2>
+              <p>No long waiting times, no expensive towing to the garage. We are available 24 hours a day, 7 days a week and come straight to you.</p>
+              </>
+              ) : (
+              <>
               <h2>Hulp nodig? Bel onze mobiele spoedservice</h2>
               <p>Geen lange wachttijden, geen dure sleepkosten naar de garage. Wij zijn 24 uur per dag, 7 dagen per week beschikbaar en komen direct naar u toe.</p>
+              </>
+              )}
               <div className={styles.ctaBtnsGrid}>
                 <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.btnPrimary} id={`svc-cta-${slug}-phone`}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-                  Bel: {SITE_CONFIG.phone}
+                  {en ? 'Call:' : 'Bel:'} {SITE_CONFIG.phone}
                 </a>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.btnWhatsapp} id={`svc-cta-${slug}-wa`}>WhatsApp Direct</a>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.btnWhatsapp} id={`svc-cta-${slug}-wa`}>{en ? 'WhatsApp us' : 'WhatsApp Direct'}</a>
               </div>
+              {en ? (
+              <div className={styles.microText}>
+                <span>✓ Direct contact with a technician</span>
+                <span>✓ Fixed price in advance, no surprises</span>
+                <span>✓ Opening without damage</span>
+              </div>
+              ) : (
               <div className={styles.microText}>
                 <span>✓ Direct contact met monteur</span>
                 <span>✓ Vaste prijs vooraf, geen verrassingen</span>
                 <span>✓ Schadevrij openen</span>
               </div>
+              )}
             </div>
 
             {/* ── RELATED BLOGS SECTION ────────────────────────────────── */}
-            {(() => {
+            {/* The articles are Dutch, so the English page leaves them out. */}
+            {!en && (() => {
               const relatedPosts = getRelatedBlogPosts(slug);
               if (!relatedPosts || relatedPosts.length === 0) return null;
               return (
@@ -751,15 +921,31 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
             {/* ── REVIEWS SECTION ────────────────────────────────────── */}
             <section className={styles.reviews}>
               <p style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#f97316', marginBottom: '0.5rem', textAlign: 'center' }}>
-                KLANTBEOORDELINGEN
+                {en ? 'CUSTOMER REVIEWS' : 'KLANTBEOORDELINGEN'}
               </p>
               <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f172a', margin: '0 0 2rem 0', textAlign: 'center' }}>
-                Wat klanten zeggen over {headings.topic}
+                {en ? `What customers say about our help with ${headings.topic}` : `Wat klanten zeggen over ${headings.topic}`}
               </h2>
-              <GoogleReviewsCta limit={3} />
+              <GoogleReviewsCta limit={3} lang={lang} />
             </section>
 
             {/* ── COMPREHENSIVE SERVICE TECHNICAL SEO GUIDE ── */}
+            {en ? (
+            <details className="seo-article-block" style={{ marginTop: '3.5rem', marginBottom: '3.5rem', background: '#ffffff', padding: '1.5rem 2.5rem', borderRadius: '16px', border: '1px solid var(--gray-200)' }}>
+              <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Everything About a Lost Car Key, from Our Experienced Locksmiths</summary>
+              <p>
+                Dealing properly with <strong>{headings.topic}</strong> requires precision, specialist tools and up-to-date knowledge of vehicle electronics. In modern cars and commercial vehicles every part — from the ignition lock and the door lock to the remote and the transponder chip — is seamlessly connected to the central on-board computer (ECU, BSI or CAS module). Where conventional garages or general breakdown services often lack the right specialist equipment, <strong>{SITE_CONFIG.name}</strong> is equipped to step in directly on location.
+              </p>
+              <h3>Why professional mobile help is essential</h3>
+              <p>
+                When you are dealing with a lockout, a broken key or a fault in your immobiliser, you want to avoid damage to your paintwork, door or electronics. Our technicians work with damage-free Lishi 2-in-1 lock decoders, professional diagnostic computers and high-tech CNC laser machines. We solve the problem right at your door — whether you are at home, at work or on the road.
+              </p>
+              <h3>Transparent All-In Prices, Insurance and 12 Months Warranty</h3>
+              <p>
+                We always agree a fixed, clear price in advance, so you are never faced with unexpected costs or high towing costs to a dealer. You also get a 12-month written warranty on all keys, parts and repairs we supply, as standard. Many insurers reimburse our invoice under your WA Extra (third party plus) or Allrisk (comprehensive) car insurance.
+              </p>
+            </details>
+            ) : (
             <details className="seo-article-block" style={{ marginTop: '3.5rem', marginBottom: '3.5rem', background: '#ffffff', padding: '1.5rem 2.5rem', borderRadius: '16px', border: '1px solid var(--gray-200)' }}>
               <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Alles over {service.title} door Onze Ervaren Slotenmakers</summary>
               <p>
@@ -774,8 +960,10 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                 Wij hanteren vooraf altijd een vaste en heldere prijsafspraak, zodat u nooit wordt geconfronteerd met onverwachte kosten of hoge sleepkosten naar een dealer. Bovendien ontvangt u op al onze geleverde sleutels, onderdelen en reparaties standaard 12 maanden schriftelijke garantie. Veel verzekeringsmaatschappijen vergoeden onze factuur onder uw WA Extra of Allrisk autoverzekering.
               </p>
             </details>
+            )}
 
-            {/* ── INTERNAL LINKING NETWORK SECTION ── */}
+            {/* ── INTERNAL LINKING NETWORK SECTION ── (Dutch pages under Dutch names, so not on the English page) */}
+            {!en && (
             <details className="seo-hub-box" style={{ marginTop: '4rem' }}>
               <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: '1.15rem' }}>Meer diensten, automerken en steden</summary>
               <div className="seo-hub-grid">
@@ -814,6 +1002,7 @@ export default function ServiceLayout({ slug, basePath }: { slug: string; basePa
                 </div>
               </div>
             </details>
+            )}
 
           </div>
         </section>

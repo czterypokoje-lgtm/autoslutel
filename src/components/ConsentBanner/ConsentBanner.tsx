@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { isEnglishPath } from '@/config/english';
 import styles from './ConsentBanner.module.css';
 import {
   writeConsent,
@@ -39,6 +41,8 @@ export default function ConsentBanner() {
   const [showOptions, setShowOptions] = useState(false);
   const [statistics, setStatistics] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  // In English on the English pages (src/config/english.ts). The policies it links to are Dutch.
+  const en = isEnglishPath(usePathname() || '');
 
   // Re-assert the stored choice on every page load: Consent Mode resets to the
   // denied defaults on each fresh document.
@@ -85,11 +89,27 @@ export default function ConsentBanner() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
+      lang={en ? 'en' : undefined}
     >
       <div className={styles.panel}>
         <p className={styles.title} id="consent-title">
-          Cookies op autosleutel24.nl
+          {en ? 'Cookies on autosleutel24.nl' : 'Cookies op autosleutel24.nl'}
         </p>
+        {en ? (
+        <p className={styles.text}>
+          <span className={styles.full}>
+            We use necessary cookies to make the site work. With your consent, we
+            also use cookies for statistics and marketing. You can change your
+            choice at any time. Read more in our{' '}
+            <Link href="/cookiebeleid">cookie policy</Link> and{' '}
+            <Link href="/privacybeleid">privacy policy</Link> (both in Dutch).
+          </span>
+          <span className={styles.brief}>
+            Cookies to make the site work and, with your consent, for statistics and
+            marketing. <Link href="/cookiebeleid">Cookie policy</Link> (in Dutch).
+          </span>
+        </p>
+        ) : (
         <p className={styles.text}>
           <span className={styles.full}>
             Wij gebruiken noodzakelijke cookies om de site te laten werken. Met uw
@@ -104,6 +124,7 @@ export default function ConsentBanner() {
             marketing. <Link href="/cookiebeleid">Cookiebeleid</Link>.
           </span>
         </p>
+        )}
 
         {showOptions && (
           <div className={styles.options}>
@@ -111,12 +132,13 @@ export default function ConsentBanner() {
               <input type="checkbox" checked disabled readOnly />
               <span className={styles.optionBody}>
                 <span className={styles.optionName}>
-                  Noodzakelijk
-                  <span className={styles.always}>altijd aan</span>
+                  {en ? 'Necessary' : 'Noodzakelijk'}
+                  <span className={styles.always}>{en ? 'always on' : 'altijd aan'}</span>
                 </span>
                 <span className={styles.optionDesc}>
-                  Nodig om de website te laten werken. Slaat geen persoonlijke
-                  gegevens op voor andere doeleinden.
+                  {en
+                    ? 'Needed to make the website work. Does not store personal data for any other purpose.'
+                    : 'Nodig om de website te laten werken. Slaat geen persoonlijke gegevens op voor andere doeleinden.'}
                 </span>
               </span>
             </label>
@@ -128,12 +150,11 @@ export default function ConsentBanner() {
                 onChange={(e) => setStatistics(e.target.checked)}
               />
               <span className={styles.optionBody}>
-                <span className={styles.optionName}>Statistieken</span>
+                <span className={styles.optionName}>{en ? 'Statistics' : 'Statistieken'}</span>
                 <span className={styles.optionDesc}>
-                  Google Analytics en Microsoft Clarity. Laat ons zien welke
-                  pagina&apos;s goed werken. Microsoft Clarity maakt daarbij
-                  opnames van websessies (muisbewegingen, klikken en
-                  scrollgedrag).
+                  {en
+                    ? 'Google Analytics and Microsoft Clarity. Show us which pages work well. Microsoft Clarity also records website sessions (mouse movements, clicks and scrolling).'
+                    : 'Google Analytics en Microsoft Clarity. Laat ons zien welke pagina\'s goed werken. Microsoft Clarity maakt daarbij opnames van websessies (muisbewegingen, klikken en scrollgedrag).'}
                 </span>
               </span>
             </label>
@@ -147,8 +168,9 @@ export default function ConsentBanner() {
               <span className={styles.optionBody}>
                 <span className={styles.optionName}>Marketing</span>
                 <span className={styles.optionDesc}>
-                  Google Ads en OpenAI Ads. Meet welke advertenties tot een aanvraag leiden en
-                  maakt relevantere advertenties mogelijk.
+                  {en
+                    ? 'Google Ads and OpenAI Ads. Measures which ads lead to an enquiry and makes more relevant ads possible.'
+                    : 'Google Ads en OpenAI Ads. Meet welke advertenties tot een aanvraag leiden en maakt relevantere advertenties mogelijk.'}
                 </span>
               </span>
             </label>
@@ -161,7 +183,7 @@ export default function ConsentBanner() {
             className={`${styles.btn} ${styles.reject}`}
             onClick={() => save({ statistics: false, marketing: false })}
           >
-            Weigeren
+            {en ? 'Reject' : 'Weigeren'}
           </button>
           <button
             type="button"
@@ -174,7 +196,7 @@ export default function ConsentBanner() {
               )
             }
           >
-            {showOptions ? 'Keuze opslaan' : 'Accepteren'}
+            {showOptions ? (en ? 'Save choice' : 'Keuze opslaan') : en ? 'Accept' : 'Accepteren'}
           </button>
           {!showOptions && (
             <button
@@ -182,7 +204,7 @@ export default function ConsentBanner() {
               className={styles.link}
               onClick={() => setShowOptions(true)}
             >
-              Instellingen
+              {en ? 'Settings' : 'Instellingen'}
             </button>
           )}
         </div>

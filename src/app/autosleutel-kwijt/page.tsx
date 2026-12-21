@@ -3,6 +3,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 import ServiceLayout from '@/components/ServiceLayout/ServiceLayout';
 import { videoSchema } from '@/components/VideoEmbed/video';
 import { ARRIVAL, ARRIVAL_TITLE } from '@/config/arrival';
+import { languageAlternates } from '@/config/english';
 
 /*
  * This page IS the AKL service page, at the URL the query wants.
@@ -30,10 +31,8 @@ export const metadata: Metadata = {
   description: `Autosleutel kwijt, beide sleutels weg of geen reservesleutel? Binnen ${ARRIVAL} ter plaatse, nieuwe sleutel ter plaatse gemaakt. Prijs vooraf, 24/7, alle merken.`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}/autosleutel-kwijt`,
-    languages: {
-      'nl-NL': `${SITE_CONFIG.domain}/autosleutel-kwijt`,
-      'x-default': `${SITE_CONFIG.domain}/autosleutel-kwijt`,
-    },
+    // nl-NL, the English version (/en/car-key-lost) and x-default.
+    languages: languageAlternates('/autosleutel-kwijt'),
   },
   openGraph: {
     type: 'website',

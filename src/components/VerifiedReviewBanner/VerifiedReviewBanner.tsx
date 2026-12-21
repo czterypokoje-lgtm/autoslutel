@@ -1,7 +1,8 @@
 import React from 'react';
 import styles from './VerifiedReviewBanner.module.css';
-import { REVIEWS } from '../GoogleReviewsCta/GoogleReviewsCta';
+import { REVIEWS, reviewWhen } from '../GoogleReviewsCta/GoogleReviewsCta';
 import { SITE_CONFIG } from '@/config/site.config';
+import type { Lang } from '@/config/english';
 
 export interface BannerReview {
   /** As the reviewer signs it on Google. */
@@ -48,10 +49,10 @@ function completeSentences(text: string): string | null {
 }
 
 /** A real review from REVIEWS, by the reviewer's name, in the shape the banner takes. */
-export function bannerReviewFor(name: string): BannerReview | undefined {
+export function bannerReviewFor(name: string, lang: Lang = 'nl'): BannerReview | undefined {
   const r = REVIEWS.find((review) => review.name === name);
   const text = r ? completeSentences(r.text) : null;
-  return r && text ? { name: r.name, meta: `Google · ${r.when}`, text } : undefined;
+  return r && text ? { name: r.name, meta: `Google · ${reviewWhen(r.when, lang)}`, text } : undefined;
 }
 
 /*
@@ -67,13 +68,18 @@ const DEFAULT_REVIEW: BannerReview =
     text: REVIEWS[0].text,
   };
 
+/* On an English page, a review written in English: Baran's, about a key made for his BMW. */
+const DEFAULT_REVIEW_EN: BannerReview =
+  bannerReviewFor('Baran Kaya', 'en') ?? bannerReviewFor('xXx XxX', 'en') ?? DEFAULT_REVIEW;
+
 /**
  * @param review A review relevant to this particular page. A contactslot page
  *   showing a review about lost keys is a weaker proof than one about a
  *   contactslot — but only if the contactslot review actually exists.
  */
-export default function VerifiedReviewBanner({ review }: { review?: BannerReview } = {}) {
-  const { name, meta, text } = review ?? DEFAULT_REVIEW;
+export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?: BannerReview; lang?: Lang } = {}) {
+  const en = lang === 'en';
+  const { name, meta, text } = review ?? (en ? DEFAULT_REVIEW_EN : DEFAULT_REVIEW);
 
   /*
    * data-nosnippet: Google was quoting this review ("De monteur kwam netjes
@@ -87,10 +93,21 @@ export default function VerifiedReviewBanner({ review }: { review?: BannerReview
         
         {/* Left Section */}
         <div className={styles.leftSection}>
+          {en ? (
+          <>
+          <div className={styles.supertitle}>5.0 ON GOOGLE</div>
+          <h2 className={styles.title}>
+            What Verified Customers{' '}<br/>Say About Our Service
+          </h2>
+          </>
+          ) : (
+          <>
           <div className={styles.supertitle}>5,0 OP GOOGLE</div>
           <h2 className={styles.title}>
             Wat Geverifieerde Klanten{' '}<br/>Zeggen Over Onze Service
           </h2>
+          </>
+          )}
         </div>
 
         {/* Divider for desktop */}
@@ -106,7 +123,7 @@ export default function VerifiedReviewBanner({ review }: { review?: BannerReview
             </div>
           </div>
           
-          <div className={styles.stars} aria-label="5 sterren">
+          <div className={styles.stars} aria-label={en ? '5 stars' : '5 sterren'}>
             ★★★★★
           </div>
 
@@ -125,10 +142,10 @@ export default function VerifiedReviewBanner({ review }: { review?: BannerReview
             style={{ fontSize: '0.8rem', fontWeight: 600, color: 'inherit', textDecoration: 'none', textAlign: 'center', lineHeight: 1.35 }}
           >
             <span style={{ display: 'block', fontSize: '1.1rem' }}>{SITE_CONFIG.rating} ★</span>
-            Bekijk alle {SITE_CONFIG.reviewCount} reviews op Google
+            {en ? `See all ${SITE_CONFIG.reviewCount} reviews on Google` : <>Bekijk alle {SITE_CONFIG.reviewCount} reviews op Google</>}
           </a>
           {/* Google Logo Circle */}
-          <a href="https://share.google/3qBeXHp6tQ6mdOa4B" target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label="Bekijk onze Google reviews">
+          <a href="https://share.google/3qBeXHp6tQ6mdOa4B" target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label={en ? 'See our Google reviews' : 'Bekijk onze Google reviews'}>
             <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
@@ -137,7 +154,7 @@ export default function VerifiedReviewBanner({ review }: { review?: BannerReview
             </svg>
           </a>
           {/* Facebook Logo Circle */}
-          <a href="https://www.facebook.com/autosleutel24" target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label="Bekijk onze Facebook pagina">
+          <a href="https://www.facebook.com/autosleutel24" target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label={en ? 'See our Facebook page' : 'Bekijk onze Facebook pagina'}>
             <svg viewBox="0 0 24 24" width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="#1877F2">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
             </svg>

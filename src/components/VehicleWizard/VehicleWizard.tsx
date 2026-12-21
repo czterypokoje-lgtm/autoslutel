@@ -14,6 +14,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import styles from './VehicleWizard.module.css';
 import { serviceLimit } from '@/lib/serviceLimits';
 import { SITE_CONFIG } from '@/config/site.config';
+import type { Lang } from '@/config/english';
 import {
   PushButtonIcon,
   TurnKeyIcon,
@@ -59,6 +60,8 @@ interface Props {
   /** Rendered when the visitor says they do not have a plate to hand. */
   fallback?: React.ReactNode;
   city?: string;
+  /** Language of the screens. What is sent to /api/leads stays Dutch, so the CRM sees the same values. */
+  lang?: Lang;
 }
 
 const TOTAL_STEPS = 5;
@@ -89,7 +92,121 @@ function quoteFor(start: StartType | null, remote: RemoteType | null, workingKey
   };
 }
 
-export default function VehicleWizard({ fallback, city = '' }: Props) {
+/* The key types quoteFor() names (sent to the CRM in Dutch), as the English screens show them. */
+const QUOTE_SERVICE_EN: Record<string, string> = {
+  'Alle sleutels kwijt (noodaanmaak)': 'All keys lost (emergency key)',
+  'Smart key / keyless bijmaken': 'Spare smart key / keyless key',
+  'Afstandsbediening-sleutel bijmaken': 'Spare remote key',
+  'Transpondersleutel bijmaken': 'Spare transponder key',
+};
+
+const TEXT = {
+  nl: {
+    callDirect: 'Bel direct',
+    stepOf: (n: number, total: number) => `Stap ${n} van ${total}`,
+    back: 'Terug',
+    plateQ: 'Wat is uw kenteken?',
+    plateHint: 'Wij halen merk, model en bouwjaar automatisch op bij de RDW — u hoeft verder niets op te zoeken.',
+    plateAria: 'Kenteken',
+    year: 'Bouwjaar',
+    lookingUp: 'Kenteken opzoeken…',
+    lookupFail: 'Dit kenteken kunnen wij niet ophalen. Geen probleem — u kunt gewoon doorgaan.',
+    next: 'Verder',
+    justCall: 'Liever direct gebeld? Laat alleen uw nummer achter',
+    noPlate: 'Ik weet mijn kenteken niet',
+    contactQ: 'Waar staat de auto, en op welk nummer bellen wij u?',
+    contactHint: 'Wij bellen u terug met de prijs en aankomsttijd. Daarna nog 3 korte vragen voor een richtprijs.',
+    postcode: 'Postcode',
+    phone: 'Telefoonnummer',
+    saveFailed: 'Versturen lukte niet — wij hebben uw aanvraag niet ontvangen. Probeer het opnieuw of bel ons direct op',
+    sending: 'Versturen…',
+    callMeBack: 'Bel mij terug',
+    saved: '✓ Ontvangen — wij bellen u zo. Wilt u alvast een richtprijs? Nog 3 vragen.',
+    startQ: 'Hoe start u uw auto?',
+    startHint: 'Hiermee weten wij welk type sleutel u nodig heeft.',
+    startAria: 'Hoe start u uw auto',
+    push: 'Startknop',
+    pushSub: 'Keyless — sleutel blijft in uw zak',
+    turn: 'Sleutel omdraaien',
+    turnSub: 'Sleutel in het contactslot',
+    skip: 'Overslaan — bel mij gewoon',
+    remoteQ: 'Zitten er knoppen op uw sleutel?',
+    remoteHint: 'Bedoeld zijn de knoppen voor openen en sluiten op afstand.',
+    remoteAria: 'Knoppen op de sleutel',
+    remoteYes: 'Ja, met knoppen',
+    remoteYesSub: 'Centrale vergrendeling',
+    remoteNo: 'Nee, geen knoppen',
+    remoteNoSub: 'Alleen een sleutelbaard',
+    workingQ: 'Heeft u nog een werkende sleutel?',
+    workingHint: 'Als u alle sleutels kwijt bent, moeten wij de auto openen zonder schade en een nieuwe sleutel vanaf nul inleren.',
+    workingAria: 'Heeft u nog een werkende sleutel',
+    workingYes: 'Ja, ik heb een sleutel',
+    workingYesSub: 'Ik wil een extra reservesleutel',
+    workingNo: 'Nee, alles is kwijt',
+    workingNoSub: 'Ik heb een compleet nieuwe nodig',
+    successTitle: 'Aanvraag Ontvangen!',
+    successText: 'Bedankt voor uw aanvraag. We bellen u binnen 5 minuten met de exacte prijs en beschikbaarheid.',
+    estimate: 'Richtprijs',
+    from: 'vanaf',
+    forYour: (car: string) => `Voor uw ${car}. `,
+    confirmed: 'De exacte prijs bevestigen wij vooraf — nooit achteraf.',
+    leadTime: (lead: string) => ` Levertijd ${lead}.`,
+  },
+  en: {
+    callDirect: 'Call now',
+    stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+    back: 'Back',
+    plateQ: 'What is your licence plate?',
+    plateHint: 'We look up the make, model and year automatically with the RDW (the Dutch vehicle authority) — you do not need to look anything else up.',
+    plateAria: 'Licence plate',
+    year: 'Year',
+    lookingUp: 'Looking up licence plate…',
+    lookupFail: 'We cannot look up this licence plate. No problem — you can simply carry on.',
+    next: 'Next',
+    justCall: 'Rather have us call you? Just leave your number',
+    noPlate: 'I don’t know my licence plate',
+    contactQ: 'Where is the car, and on which number should we call you?',
+    contactHint: 'We will call you back with the price and arrival time. After that, 3 short questions for a price estimate.',
+    postcode: 'Postcode',
+    phone: 'Phone number',
+    saveFailed: 'Sending failed — we have not received your request. Please try again or call us directly on',
+    sending: 'Sending…',
+    callMeBack: 'Call me back',
+    saved: '✓ Received — we will call you shortly. Would you like a price estimate in the meantime? 3 more questions.',
+    startQ: 'How do you start your car?',
+    startHint: 'This tells us which type of key you need.',
+    startAria: 'How do you start your car',
+    push: 'Start button',
+    pushSub: 'Keyless — the key stays in your pocket',
+    turn: 'Turning the key',
+    turnSub: 'Key in the ignition',
+    skip: 'Skip — just call me',
+    remoteQ: 'Does your key have buttons?',
+    remoteHint: 'We mean the buttons for locking and unlocking remotely.',
+    remoteAria: 'Buttons on the key',
+    remoteYes: 'Yes, with buttons',
+    remoteYesSub: 'Central locking',
+    remoteNo: 'No, no buttons',
+    remoteNoSub: 'Only a key blade',
+    workingQ: 'Do you still have a working key?',
+    workingHint: 'If you have lost all your keys, we have to open the car without damage and program a new key from scratch.',
+    workingAria: 'Do you still have a working key',
+    workingYes: 'Yes, I have a key',
+    workingYesSub: 'I want an extra spare key',
+    workingNo: 'No, they are all lost',
+    workingNoSub: 'I need a completely new one',
+    successTitle: 'Request Received!',
+    successText: 'Thank you for your request. We will call you within 5 minutes with the exact price and availability.',
+    estimate: 'Price estimate',
+    from: 'from',
+    forYour: (car: string) => `For your ${car}. `,
+    confirmed: 'We confirm the exact price in advance — never afterwards.',
+    leadTime: (lead: string) => ` Delivery time ${lead}.`,
+  },
+};
+
+export default function VehicleWizard({ fallback, city = '', lang = 'nl' }: Props) {
+  const t = TEXT[lang];
   const [step, setStep] = useState<number | 'success'>(1);
   const [goingBack, setGoingBack] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
@@ -187,7 +304,9 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
     vehicle?.merk,
     vehicle?.bouwjaar,
     workingKey === 'no' ? 'akl' : 'add-key',
+    lang,
   );
+  const quoteLabel = lang === 'en' ? QUOTE_SERVICE_EN[quote.service] ?? quote.service : quote.service;
 
   function buildWhatsAppUrl() {
     const lines = [
@@ -328,7 +447,7 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
           className={`${styles.urgentBtn} ${styles.callBtn}`}
           id="wizard-call"
         >
-          <PhoneIcon /> Bel direct
+          <PhoneIcon /> {t.callDirect}
         </a>
         <a
           href="/whatsapp"
@@ -351,10 +470,10 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
       </div>
 
       <div className={styles.stepMeta}>
-        <span>Stap {step === 'success' ? TOTAL_STEPS : step} van {TOTAL_STEPS}</span>
+        <span>{t.stepOf(step === 'success' ? TOTAL_STEPS : step, TOTAL_STEPS)}</span>
         {typeof step === 'number' && step > 1 && step !== 3 && (
           <button type="button" className={styles.back} onClick={() => go((step as number) - 1)}>
-            Terug
+            {t.back}
           </button>
         )}
       </div>
@@ -363,11 +482,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
         {/* ── 1. Licence plate ── */}
         {step === 1 && (
           <div className={stepClass} key="s1">
-            <p className={styles.q}>Wat is uw kenteken?</p>
-            <p className={styles.hint}>
-              Wij halen merk, model en bouwjaar automatisch op bij de RDW — u hoeft
-              verder niets op te zoeken.
-            </p>
+            <p className={styles.q}>{t.plateQ}</p>
+            <p className={styles.hint}>{t.plateHint}</p>
 
             <div className={styles.plateWrap}>
               <span className={styles.euBand} aria-hidden="true">
@@ -388,7 +504,7 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                aria-label="Kenteken"
+                aria-label={t.plateAria}
                 inputMode="text"
               />
             </div>
@@ -400,19 +516,16 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
                   <span className={styles.foundName}>
                     {vehicle.merk} {vehicle.model}
                   </span>
-                  <span className={styles.foundSub}>Bouwjaar {vehicle.bouwjaar}</span>
+                  <span className={styles.foundSub}>{t.year} {vehicle.bouwjaar}</span>
                 </span>
               </div>
             )}
 
             {lookupState === 'busy' && (
-              <p className={styles.lookupNote}>Kenteken opzoeken…</p>
+              <p className={styles.lookupNote}>{t.lookingUp}</p>
             )}
             {lookupState === 'fail' && (
-              <p className={`${styles.lookupNote} ${styles.lookupErr}`}>
-                Dit kenteken kunnen wij niet ophalen. Geen probleem — u kunt gewoon
-                doorgaan.
-              </p>
+              <p className={`${styles.lookupNote} ${styles.lookupErr}`}>{t.lookupFail}</p>
             )}
 
             <button
@@ -421,11 +534,11 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               disabled={plateDigits.length < 4}
               onClick={() => { lookup(); go(2); }}
             >
-              Verder
+              {t.next}
             </button>
 
             <button type="button" className={styles.escape} onClick={() => go(2)}>
-              Liever direct gebeld? Laat alleen uw nummer achter
+              {t.justCall}
             </button>
 
             {fallback && (
@@ -434,7 +547,7 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
                 className={styles.escape}
                 onClick={() => setShowFallback(true)}
               >
-                Ik weet mijn kenteken niet
+                {t.noPlate}
               </button>
             )}
           </div>
@@ -443,15 +556,13 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
         {/* ── 2. Contact: the lead is saved here ── */}
         {step === 2 && (
           <form className={stepClass} key="s2" onSubmit={submit}>
-            <p className={styles.q}>Waar staat de auto, en op welk nummer bellen wij u?</p>
-            <p className={styles.hint}>
-              Wij bellen u terug met de prijs en aankomsttijd. Daarna nog 3 korte vragen voor een richtprijs.
-            </p>
+            <p className={styles.q}>{t.contactQ}</p>
+            <p className={styles.hint}>{t.contactHint}</p>
 
             <div className={styles.fields}>
               <div className={styles.row2}>
                 <label className={styles.field}>
-                  <span className={styles.label}>Postcode</span>
+                  <span className={styles.label}>{t.postcode}</span>
                   <input
                     className={styles.input}
                     value={postcode}
@@ -462,7 +573,7 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
                   />
                 </label>
                 <label className={styles.field}>
-                  <span className={styles.label}>Telefoonnummer</span>
+                  <span className={styles.label}>{t.phone}</span>
                   <input
                     className={styles.input}
                     value={phone}
@@ -490,8 +601,7 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
 
             {saveFailed && (
               <p role="alert" style={{ margin: '0 0 0.75rem', fontSize: '0.9rem', lineHeight: 1.5, color: '#fca5a5' }}>
-                Versturen lukte niet — wij hebben uw aanvraag niet ontvangen.
-                Probeer het opnieuw of bel ons direct op{' '}
+                {t.saveFailed}{' '}
                 <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ color: '#fff', textDecoration: 'underline' }}>
                   {SITE_CONFIG.phone}
                 </a>
@@ -500,19 +610,17 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
             )}
 
             <button type="submit" className={styles.cta} disabled={sending}>
-              {sending ? 'Versturen…' : 'Bel mij terug'}
+              {sending ? t.sending : t.callMeBack}
             </button>
           </form>
         )}
         {/* ── 3. How does the car start ── */}
         {step === 3 && (
           <div className={stepClass} key="s3">
-            <p className={styles.saved} role="status">✓ Ontvangen — wij bellen u zo. Wilt u alvast een richtprijs? Nog 3 vragen.</p>
-            <p className={styles.q}>Hoe start u uw auto?</p>
-            <p className={styles.hint}>
-              Hiermee weten wij welk type sleutel u nodig heeft.
-            </p>
-            <div className={styles.options} role="radiogroup" aria-label="Hoe start u uw auto">
+            <p className={styles.saved} role="status">{t.saved}</p>
+            <p className={styles.q}>{t.startQ}</p>
+            <p className={styles.hint}>{t.startHint}</p>
+            <div className={styles.options} role="radiogroup" aria-label={t.startAria}>
               <button
                 type="button"
                 role="radio"
@@ -522,8 +630,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><PushButtonIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Startknop</span>
-                  <span className={styles.cardSub}>Keyless — sleutel blijft in uw zak</span>
+                  <span className={styles.cardLabel}>{t.push}</span>
+                  <span className={styles.cardSub}>{t.pushSub}</span>
                 </span>
               </button>
               <button
@@ -535,8 +643,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><TurnKeyIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Sleutel omdraaien</span>
-                  <span className={styles.cardSub}>Sleutel in het contactslot</span>
+                  <span className={styles.cardLabel}>{t.turn}</span>
+                  <span className={styles.cardSub}>{t.turnSub}</span>
                 </span>
               </button>
             </div>
@@ -549,11 +657,9 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
         {/* ── 4. Remote buttons ── */}
         {step === 4 && (
           <div className={stepClass} key="s4">
-            <p className={styles.q}>Zitten er knoppen op uw sleutel?</p>
-            <p className={styles.hint}>
-              Bedoeld zijn de knoppen voor openen en sluiten op afstand.
-            </p>
-            <div className={styles.options} role="radiogroup" aria-label="Knoppen op de sleutel">
+            <p className={styles.q}>{t.remoteQ}</p>
+            <p className={styles.hint}>{t.remoteHint}</p>
+            <div className={styles.options} role="radiogroup" aria-label={t.remoteAria}>
               <button
                 type="button"
                 role="radio"
@@ -563,8 +669,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><RemoteYesIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Ja, met knoppen</span>
-                  <span className={styles.cardSub}>Centrale vergrendeling</span>
+                  <span className={styles.cardLabel}>{t.remoteYes}</span>
+                  <span className={styles.cardSub}>{t.remoteYesSub}</span>
                 </span>
               </button>
               <button
@@ -576,8 +682,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><RemoteNoIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Nee, geen knoppen</span>
-                  <span className={styles.cardSub}>Alleen een sleutelbaard</span>
+                  <span className={styles.cardLabel}>{t.remoteNo}</span>
+                  <span className={styles.cardSub}>{t.remoteNoSub}</span>
                 </span>
               </button>
             </div>
@@ -591,11 +697,9 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
         {/* ── 5. Werkende sleutel ── */}
         {step === 5 && (
           <div className={stepClass} key="s5">
-            <p className={styles.q}>Heeft u nog een werkende sleutel?</p>
-            <p className={styles.hint}>
-              Als u alle sleutels kwijt bent, moeten wij de auto openen zonder schade en een nieuwe sleutel vanaf nul inleren.
-            </p>
-            <div className={styles.options} role="radiogroup" aria-label="Heeft u nog een werkende sleutel">
+            <p className={styles.q}>{t.workingQ}</p>
+            <p className={styles.hint}>{t.workingHint}</p>
+            <div className={styles.options} role="radiogroup" aria-label={t.workingAria}>
               <button
                 type="button"
                 role="radio"
@@ -605,8 +709,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><RemoteYesIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Ja, ik heb een sleutel</span>
-                  <span className={styles.cardSub}>Ik wil een extra reservesleutel</span>
+                  <span className={styles.cardLabel}>{t.workingYes}</span>
+                  <span className={styles.cardSub}>{t.workingYesSub}</span>
                 </span>
               </button>
               <button
@@ -618,8 +722,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
               >
                 <span className={styles.cardArt}><RemoteNoIcon /></span>
                 <span>
-                  <span className={styles.cardLabel}>Nee, alles is kwijt</span>
-                  <span className={styles.cardSub}>Ik heb een compleet nieuwe nodig</span>
+                  <span className={styles.cardLabel}>{t.workingNo}</span>
+                  <span className={styles.cardSub}>{t.workingNoSub}</span>
                 </span>
               </button>
             </div>
@@ -634,8 +738,8 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
             <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem', color: '#fff' }}>Aanvraag Ontvangen!</h3>
-            <p style={{ color: '#cbd5e1', fontSize: '1.1rem' }}>Bedankt voor uw aanvraag. We bellen u binnen 5 minuten met de exacte prijs en beschikbaarheid.</p>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem', color: '#fff' }}>{t.successTitle}</h3>
+            <p style={{ color: '#cbd5e1', fontSize: '1.1rem' }}>{t.successText}</p>
             {workingKey && (
               <div style={{ textAlign: 'left', marginTop: '1.25rem' }}>
             {limit.status !== 'ok' && (
@@ -657,14 +761,14 @@ export default function VehicleWizard({ fallback, city = '' }: Props) {
                 */}
               {limit.status !== 'unavailable' && (
               <div className={styles.quote}>
-                <div className={styles.quoteLabel}>Richtprijs — {quote.service}</div>
-                <div className={styles.quoteAmount}>vanaf €{quote.from}</div>
+                <div className={styles.quoteLabel}>{t.estimate} — {quoteLabel}</div>
+                <div className={styles.quoteAmount}>{t.from} €{quote.from}</div>
                 <div className={styles.quoteNote}>
                   {vehicle
-                    ? `Voor uw ${vehicle.merk} ${vehicle.model} (${vehicle.bouwjaar}). `
+                    ? t.forYour(`${vehicle.merk} ${vehicle.model} (${vehicle.bouwjaar})`)
                     : ''}
-                  De exacte prijs bevestigen wij vooraf — nooit achteraf.
-                  {limit.status === 'lead-time' && ` Levertijd ${limit.lead}.`}
+                  {t.confirmed}
+                  {limit.status === 'lead-time' && t.leadTime(limit.lead)}
                 </div>
               </div>
               )}

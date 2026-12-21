@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import styles from './FeatureCards.module.css';
 import Link from 'next/link';
 import VideoEmbed from '@/components/VideoEmbed/VideoEmbed';
+import type { Lang } from '@/config/english';
 
 export type FeatureCardProps = {
   id: string;
@@ -26,9 +27,11 @@ type FeatureCardsProps = {
   cardTitleAs?: 'h2' | 'h3';
   /** Heading above the embedded video. Pages pass one with their own keyword so it is not the same H2 on every page. */
   videoHeading?: string;
+  /** Language of the video player's own labels. */
+  lang?: Lang;
 };
 
-export default function FeatureCards({ title, subtitle, features, cardTitleAs: CardTitle = 'h3', videoHeading = 'Zo werkt het — in 40 seconden' }: FeatureCardsProps) {
+export default function FeatureCards({ title, subtitle, features, cardTitleAs: CardTitle = 'h3', videoHeading = 'Zo werkt het — in 40 seconden', lang = 'nl' }: FeatureCardsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -102,7 +105,7 @@ export default function FeatureCards({ title, subtitle, features, cardTitleAs: C
         * video travels and the markup stays on /autosleutel-kwijt.
         */}
       <div className={styles.videoWrapper}>
-        <VideoEmbed heading={videoHeading} caption={false} />
+        <VideoEmbed heading={videoHeading} caption={false} lang={lang} />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { openConsentPreferences } from '@/lib/consent';
+import type { Lang } from '@/config/english';
 
 /**
  * Footer control that reopens the consent panel.
@@ -8,7 +9,7 @@ import { openConsentPreferences } from '@/lib/consent';
  * The AVG (art. 7 lid 3) requires withdrawing consent to be as easy as giving
  * it, so this has to stay reachable from every page.
  */
-export default function ConsentPreferencesButton() {
+export default function ConsentPreferencesButton({ lang = 'nl' }: { lang?: Lang } = {}) {
   return (
     <button
       type="button"
@@ -24,7 +25,7 @@ export default function ConsentPreferencesButton() {
         textDecoration: 'underline',
       }}
     >
-      Cookie-instellingen
+      {lang === 'en' ? 'Cookie settings' : 'Cookie-instellingen'}
     </button>
   );
 }

@@ -4,18 +4,25 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { SITE_CONFIG } from '@/config/site.config';
 import { VIDEO } from './video';
+import type { Lang } from '@/config/english';
 import styles from './VideoEmbed.module.css';
+
+/* The video itself is in Dutch; on an English page its title is translated and says so. */
+const VIDEO_NAME_EN = 'Car key lost? How to get a new car key quickly (video in Dutch)';
 
 export default function VideoEmbed({
   heading,
   headingClassName,
   caption = true,
+  lang = 'nl',
 }: {
   heading?: string;
   headingClassName?: string;
   /** The line under the player. Pass false where a call to action already sits next to it. */
   caption?: boolean;
+  lang?: Lang;
 }) {
+  const en = lang === 'en';
   const [playing, setPlaying] = useState(false);
 
   return (
@@ -28,7 +35,7 @@ export default function VideoEmbed({
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${VIDEO.id}?rel=0&modestbranding=1&autoplay=1`}
-            title={VIDEO.name}
+            title={en ? VIDEO_NAME_EN : VIDEO.name}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
@@ -56,7 +63,7 @@ export default function VideoEmbed({
             type="button"
             className={styles.poster}
             onClick={() => setPlaying(true)}
-            aria-label={`Video afspelen: ${VIDEO.name}`}
+            aria-label={en ? `Play video: ${VIDEO_NAME_EN}` : `Video afspelen: ${VIDEO.name}`}
           >
             <Image
               src={VIDEO.poster}
@@ -80,11 +87,18 @@ export default function VideoEmbed({
       </div>
 
       {caption ? (
+        en ? (
+          <p className={styles.caption}>
+            Call{' '}
+            <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> if you are standing next to your car now.
+          </p>
+        ) : (
         <p className={styles.caption}>
           Bel{' '}
           <a href={`tel:${SITE_CONFIG.phoneTel}`}>{SITE_CONFIG.phone}</a> als u nu naast uw auto
           staat.
         </p>
+        )
       ) : null}
     </>
   );

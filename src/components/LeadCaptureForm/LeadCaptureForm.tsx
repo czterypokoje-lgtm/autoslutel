@@ -11,6 +11,7 @@ import { CAR_MODELS, BRANDS_LIST, SERVICES_LIST, YEARS_LIST } from "@/data/carMo
 import { SITE_CONFIG } from "@/config/site.config";
 import { reportLeadConversion } from "@/lib/leadTracking";
 import { tagLeadClaritySession } from "@/lib/clarity";
+import type { Lang } from "@/config/english";
 import styles from "./LeadCaptureForm.module.css";
 
 declare global {
@@ -25,9 +26,88 @@ interface Props {
   theme?: 'dark' | 'light';
   initialBrand?: string;
   initialModel?: string;
+  /** Language of the labels and the WhatsApp text. What is sent to /api/leads stays the same. */
+  lang?: Lang;
 }
 
-export default function LeadCaptureForm({ city = "", phone, theme = 'dark', initialBrand = "", initialModel = "" }: Props) {
+/*
+ * English labels for the service list. The option VALUES stay Dutch, so a lead
+ * from an English page reaches the CRM with the same service names as any other.
+ */
+const SERVICE_LABELS_EN: Record<string, string> = {
+  "Autosleutel kwijt / noodsleutel": "Car key lost / emergency key",
+  "Reservesleutel bijmaken": "Spare key",
+  "Auto openen zonder sleutel": "Opening a car without the key",
+  "Sleutel programmeren": "Key programming",
+  "Transponder inleren": "Transponder programming",
+  "Smart key / keyless entry": "Smart key / keyless entry",
+  "Contactslot reparatie": "Ignition lock repair",
+  "Sleutelbehuizing vervangen": "Key housing replacement",
+  "Alle sleutels kwijt": "All keys lost",
+  "Bedrijfswagen sleutel": "Commercial vehicle key",
+  "Tesla key card programmeren": "Tesla key card programming",
+  "ECU clonen / component protection": "ECU cloning / component protection",
+};
+
+/* The catch-all make and model in src/data/carModels.ts. Values stay Dutch, as above. */
+const OTHER_LABELS_EN: Record<string, string> = {
+  "Overige": "Other",
+  "Anders model": "Other model",
+};
+
+const TEXT = {
+  nl: {
+    hello: "Hallo Autosleutel24!",
+    make: "Merk",
+    model: "Model",
+    year: "Bouwjaar",
+    service: "Service",
+    location: "Locatie",
+    notFilled: "Niet ingevuld",
+    phoneLine: "Telefoon",
+    ask: "Kunt u mij zo snel mogelijk helpen? Graag hoor ik de prijs en aankomsttijd.",
+    urgency: "Noodgeval of spoed? Contacteer ons direct:",
+    callNow: "Bel Nu:",
+    makeAria: "Automerk",
+    yearAria: "Bouwjaar",
+    yearOption: "Jaar",
+    serviceAria: "Dienst",
+    phonePlaceholder: "Uw telefoonnummer",
+    phoneAria: "Telefoonnummer",
+    locationPlaceholder: "Uw woonplaats",
+    locationAria: "Locatie",
+    sending: "Verzenden...",
+    submit: "Ontvang prijs & aankomsttijd",
+  },
+  en: {
+    hello: "Hello Autosleutel24!",
+    make: "Make",
+    model: "Model",
+    year: "Year",
+    service: "Service",
+    location: "Location",
+    notFilled: "Not filled in",
+    phoneLine: "Phone",
+    ask: "Could you help me as soon as possible? I would like to hear the price and arrival time.",
+    urgency: "Emergency or urgent? Contact us directly:",
+    callNow: "Call now:",
+    makeAria: "Car make",
+    yearAria: "Year",
+    yearOption: "Year",
+    serviceAria: "Service",
+    phonePlaceholder: "Your phone number",
+    phoneAria: "Phone number",
+    locationPlaceholder: "Your town or city",
+    locationAria: "Location",
+    sending: "Sending...",
+    submit: "Get price & arrival time",
+  },
+} as const;
+
+export default function LeadCaptureForm({ city = "", phone, theme = 'dark', initialBrand = "", initialModel = "", lang = 'nl' }: Props) {
+  const t = TEXT[lang];
+  const serviceLabel = (s: string) => (lang === 'en' ? SERVICE_LABELS_EN[s] ?? s : s);
+  const otherLabel = (s: string) => (lang === 'en' ? OTHER_LABELS_EN[s] ?? s : s);
   const [brand, setBrand] = useState(initialBrand);
   const [model, setModel] = useState(initialModel);
   const [year, setYear] = useState("");
@@ -52,16 +132,16 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
 
   function buildWhatsAppUrl() {
     const parts = [
-      "Hallo Autosleutel24!",
+      t.hello,
       "",
-      brand ? `Merk: ${brand}` : null,
-      model ? `Model: ${model}` : null,
-      year ? `Bouwjaar: ${year}` : null,
-      service ? `Service: ${service}` : null,
-      `Locatie: ${location || "Niet ingevuld"}`,
-      phoneState ? `Telefoon: ${phoneState}` : null,
+      brand ? `${t.make}: ${otherLabel(brand)}` : null,
+      model ? `${t.model}: ${otherLabel(model)}` : null,
+      year ? `${t.year}: ${year}` : null,
+      service ? `${t.service}: ${serviceLabel(service)}` : null,
+      `${t.location}: ${location || t.notFilled}`,
+      phoneState ? `${t.phoneLine}: ${phoneState}` : null,
       "",
-      "Kunt u mij zo snel mogelijk helpen? Graag hoor ik de prijs en aankomsttijd.",
+      t.ask,
     ].filter(p => p !== null).join("\n");
     return `https://wa.me/${SITE_CONFIG.phoneTel.replace(/\D/g,"")}?text=${encodeURIComponent(parts)}`;
   }
@@ -158,7 +238,7 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
       {/* Bel Nu and WhatsApp come first: someone locked out wants to call, not fill in fields. */}
       <p className={styles.urgency}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-        Noodgeval of spoed? Contacteer ons direct:
+        {t.urgency}
       </p>
 
       <div className={styles.directBtns}>
@@ -168,7 +248,7 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
           id="city-lead-call"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-          Bel Nu: {SITE_CONFIG.phone}
+          {t.callNow} {SITE_CONFIG.phone}
         </a>
         <a
           href={buildWhatsAppUrl()}
@@ -193,11 +273,11 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
             value={brand}
             required
             onChange={handleBrandChange}
-            aria-label="Automerk"
+            aria-label={t.makeAria}
           >
-            <option value="">Merk</option>
+            <option value="">{t.make}</option>
             {BRANDS_LIST.map(b => (
-              <option key={b} value={b}>{b}</option>
+              <option key={b} value={b}>{otherLabel(b)}</option>
             ))}
           </select>
         </div>
@@ -217,7 +297,7 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
           >
             <option value="">Model</option>
             {models.map(m => (
-              <option key={m} value={m}>{m}</option>
+              <option key={m} value={m}>{otherLabel(m)}</option>
             ))}
           </select>
         </div>
@@ -232,9 +312,9 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
             value={year}
             required
             onChange={e => setYear(e.target.value)}
-            aria-label="Bouwjaar"
+            aria-label={t.yearAria}
           >
-            <option value="">Jaar</option>
+            <option value="">{t.yearOption}</option>
             {YEARS_LIST.map(y => (
               <option key={y} value={y}>{y}</option>
             ))}
@@ -251,11 +331,11 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
             value={service}
             required
             onChange={e => setService(e.target.value)}
-            aria-label="Dienst"
+            aria-label={t.serviceAria}
           >
-            <option value="">Service</option>
+            <option value="">{t.service}</option>
             {SERVICES_LIST.map(s => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{serviceLabel(s)}</option>
             ))}
           </select>
         </div>
@@ -271,8 +351,8 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
             type="tel"
             value={phoneState}
             onChange={e => setPhoneState(e.target.value)}
-            placeholder="Uw telefoonnummer"
-            aria-label="Telefoonnummer"
+            placeholder={t.phonePlaceholder}
+            aria-label={t.phoneAria}
             required
           />
         </div>
@@ -288,8 +368,8 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
             value={location}
             required
             onChange={e => setLocation(e.target.value)}
-            placeholder="Uw woonplaats"
-            aria-label="Locatie"
+            placeholder={t.locationPlaceholder}
+            aria-label={t.locationAria}
           />
         </div>
 
@@ -330,7 +410,7 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
           id="city-lead-submit"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          {submitted ? "Verzenden..." : "Ontvang prijs & aankomsttijd"}
+          {submitted ? t.sending : t.submit}
         </button>
       </form>
 

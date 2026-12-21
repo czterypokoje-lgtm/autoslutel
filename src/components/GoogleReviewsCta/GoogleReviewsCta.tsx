@@ -1,5 +1,6 @@
 import React from 'react';
 import { SITE_CONFIG } from '@/config/site.config';
+import type { Lang } from '@/config/english';
 import styles from './GoogleReviewsCta.module.css';
 
 interface GoogleReviewsCtaProps {
@@ -9,6 +10,8 @@ interface GoogleReviewsCtaProps {
   intro?: string;
   /** Show only the first N reviews; the link below goes to all of them on Google. */
   limit?: number;
+  /** 'en' leads with the reviews written in English and labels the block in English. */
+  lang?: Lang;
 }
 
 /**
@@ -80,8 +83,27 @@ export const REVIEWS = [
   },
 ] as const;
 
-export default function GoogleReviewsCta({ title, intro, limit }: GoogleReviewsCtaProps) {
+/* The two reviews written in Dutch. On an English page the English-language ones lead. */
+const DUTCH_REVIEWERS = new Set(['Stijn Van Arkel', 'Julia Van Doorn']);
+
+/* Google's "when" line, as it reads on the profile in English. Unknown values are shown as they are. */
+const WHEN_EN: Record<string, string> = {
+  'een week geleden': 'a week ago',
+  '2 weken geleden': '2 weeks ago',
+  'een maand geleden': 'a month ago',
+  '2 maanden geleden': '2 months ago',
+};
+
+export function reviewWhen(when: string, lang: Lang = 'nl'): string {
+  return lang === 'en' ? WHEN_EN[when] ?? when : when;
+}
+
+export default function GoogleReviewsCta({ title, intro, limit, lang = 'nl' }: GoogleReviewsCtaProps) {
   const profileUrl = SITE_CONFIG.social.google;
+  const en = lang === 'en';
+  const ordered = en
+    ? [...REVIEWS.filter((r) => !DUTCH_REVIEWERS.has(r.name)), ...REVIEWS.filter((r) => DUTCH_REVIEWERS.has(r.name))]
+    : REVIEWS;
 
   return (
     <div>
@@ -92,11 +114,11 @@ export default function GoogleReviewsCta({ title, intro, limit }: GoogleReviewsC
         <span className={styles.ratingNum}>{SITE_CONFIG.rating}</span>
         <div>
           <div className="stars">★★★★★</div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--gray-500)' }}>Google beoordelingen</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--gray-500)' }}>{en ? 'Google reviews' : 'Google beoordelingen'}</span>
         </div>
       </div>
       <div className={styles.reviewGrid}>
-        {REVIEWS.slice(0, limit ?? REVIEWS.length).map((r) => (
+        {ordered.slice(0, limit ?? REVIEWS.length).map((r) => (
           <div key={r.name} className={styles.reviewCard}>
             <div className="stars">★★★★★</div>
             <p className={styles.reviewText}>&ldquo;{r.text}&rdquo;</p>
@@ -104,7 +126,7 @@ export default function GoogleReviewsCta({ title, intro, limit }: GoogleReviewsC
               <div className={styles.reviewAvatar}>{r.name[0]}</div>
               <div>
                 <strong>{r.name}</strong>
-                <span>{r.when}</span>
+                <span>{reviewWhen(r.when, lang)}</span>
               </div>
             </div>
           </div>
@@ -117,7 +139,7 @@ export default function GoogleReviewsCta({ title, intro, limit }: GoogleReviewsC
           rel="noopener noreferrer"
           style={{ fontSize: '0.9rem', color: '#b93c20', fontWeight: 600, textDecoration: 'none' }}
         >
-          Bekijk alle reviews op Google →
+          {en ? 'See all reviews on Google →' : 'Bekijk alle reviews op Google →'}
         </a>
       </div>
     </div>
