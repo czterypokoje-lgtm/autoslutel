@@ -144,6 +144,8 @@ const nextConfig: NextConfig = {
      * are served from the CDN and never from the function.
      */
     '/autosleutel-kwijt': ['./public/**/*'],
+    // The English version, /en/car-key-lost, renders the same ServiceLayout.
+    '/en/car-key-lost': ['./public/**/*'],
   },
   images: {
     dangerouslyAllowSVG: true,
