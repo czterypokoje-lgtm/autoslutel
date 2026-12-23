@@ -194,7 +194,7 @@ export default function OverOnsPage() {
             📞 Neem Contact Op
           </Link>
           <a
-            href={`https://search.google.com/local/writereview?placeid=ChIJdd4hrwug2EcRmSRUsedYDNk`}
+            href={`https://g.page/r/CfOaySZi2rjXEAE/review`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-lg"
