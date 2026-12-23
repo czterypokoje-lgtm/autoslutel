@@ -183,7 +183,7 @@ export default function AutoSlotenmakerPage() {
                 title: 'Auto Op Slot? Schadevrij openen',
                 description: `Binnen ${SITE_CONFIG.responseTime} minuten ter plaatse. Onze lokale monteur is altijd in de buurt.`,
                 linkText: 'Vind een monteur',
-                linkUrl: '#contact'
+                linkUrl: '/contact'
               },
               {
                 id: 'feature-3',

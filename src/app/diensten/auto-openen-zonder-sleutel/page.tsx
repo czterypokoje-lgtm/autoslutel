@@ -193,7 +193,7 @@ export default function AutoOpenenZonderSleutelPage() {
                 title: 'Binnen 30-60 min Ter Plaatse',
                 description: `Buitengesloten? Wij zijn direct naar u onderweg. Onze monteur is altijd in de buurt.`,
                 linkText: 'Vind een monteur',
-                linkUrl: '#contact'
+                linkUrl: '/contact'
               },
               {
                 id: 'feature-2',

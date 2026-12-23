@@ -434,7 +434,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                 title: `Snel ter plaatse in ${city.city}`,
                 description: `Wij werken dagelijks in ${area1}, ${area2} en de rest van ${city.city}. Bel ons en u hoort meteen hoe snel een monteur bij u kan zijn.`,
                 linkText: 'Vind een monteur',
-                linkUrl: '#contact'
+                linkUrl: '/contact'
               },
               {
                 id: 'feature-3',

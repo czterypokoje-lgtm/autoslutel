@@ -176,7 +176,7 @@ export default function HorizontalKentekenForm() {
   }
 
   return (
-    <div className={styles.card}>
+    <div className={styles.card} id="offerte-form">
       <div className={styles.inputsRow}>
         
         {/* Kenteken */}

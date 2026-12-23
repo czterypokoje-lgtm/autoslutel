@@ -209,7 +209,7 @@ export default function HomePage() {
               title: 'Auto Op Slot? Schadevrij openen',
               description: `Binnen ${SITE_CONFIG.responseTime} ter plaatse. Onze lokale monteur is altijd in de buurt.`,
               linkText: 'Vind een monteur',
-              linkUrl: '#contact'
+              linkUrl: '/contact'
             },
             {
               id: 'feature-3',

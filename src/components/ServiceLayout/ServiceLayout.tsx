@@ -340,8 +340,8 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 icon: <Image src="/images/icon_map.webp" alt="Local and nearby" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: 'Car Locked? Opened Without Damage',
                 description: `On site within ${ARRIVAL}. Our local technician is always nearby.`,
-                linkText: 'Find a technician',
-                linkUrl: '#contact'
+                linkText: inDutch('Find a technician'),
+                linkUrl: '/contact'
               },
               {
                 id: 'feature-3',
@@ -388,7 +388,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 title: 'Auto Op Slot? Schadevrij openen',
                 description: `Binnen ${SITE_CONFIG.responseTime} minuten ter plaatse. Onze lokale monteur is altijd in de buurt.`,
                 linkText: 'Vind een monteur',
-                linkUrl: '#contact'
+                linkUrl: '/contact'
               },
               {
                 id: 'feature-3',
