@@ -12,15 +12,15 @@ import { sendOpenAiEvent } from '@/lib/openaiAds';
  *
  *  1. Server-side OpenAI Ads conversion for phone calls — consent-gated,
  *     unchanged from before (see the gate below).
- *  2. Anonymous click-id capture into call_clicks, always, regardless of
- *     consent or whether OPENAI_ADS_API_KEY is even set — this is what lets
+ *  2. Click-id capture into call_clicks, with the same marketing consent but
+ *     whether or not OPENAI_ADS_API_KEY is set — this is what lets
  *     api/admin/jobs later attribute a phone-only completed job back to an
  *     ad click. Nothing here is sent to Google/OpenAI; it only becomes part
  *     of a real export once a job claims it and that export runs through
  *     its own consent-gated pipeline (api/export-conversions). See
  *     supabase/migrations/0053_call_click_attribution.sql.
  *
- * Consent for (1) is read from the same first-party cookie the ConsentBanner
+ * Consent for both is read from the same first-party cookie the ConsentBanner
  * already writes (src/lib/consent.ts), not from anything the client claims
  * in the request body — sending lead data to an ad platform without
  * marketing consent is the same AVG violation whether it happens in the
@@ -112,16 +112,15 @@ export async function POST(request: Request) {
   }
   const sourceUrl = clean(body.sourceUrl, 500) ?? '';
 
-  // Always, regardless of consent or configuration below.
+  if (!hasMarketingConsent(request)) {
+    return NextResponse.json({ skipped: true, reason: 'no_consent' });
+  }
+
   await recordCallClick(body);
 
   const apiKey = process.env.OPENAI_ADS_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ skipped: true, reason: 'not_configured' });
-  }
-
-  if (!hasMarketingConsent(request)) {
-    return NextResponse.json({ skipped: true, reason: 'no_consent' });
   }
 
   /* A tap is only the phone_button_click stage: the call may never connect.

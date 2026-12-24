@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { breadcrumbSchema } from '@/utils/schema';
 import { SITE_CONFIG } from '@/config/site.config';
+import { COMPANY } from '@/config/companies';
 
 /**
  * Privacy page of the Chrome extension Autosleutel Hulp (Car Key Help).
@@ -64,7 +65,7 @@ export default function PrivacyExtensiePage() {
 
         <h2 style={h2}>Contact</h2>
         <p style={p}>
-          {SITE_CONFIG.fullName}, KVK {SITE_CONFIG.kvk}<br />
+          {COMPANY.name} (handelsnaam {SITE_CONFIG.fullName}), KVK {COMPANY.kvk}<br />
           <a href={`mailto:${SITE_CONFIG.email}`} style={mail}>{SITE_CONFIG.email}</a>
         </p>
 
@@ -93,7 +94,7 @@ export default function PrivacyExtensiePage() {
 
           <h3 style={h2}>Contact</h3>
           <p style={p}>
-            {SITE_CONFIG.fullName}, Chamber of Commerce (KVK) {SITE_CONFIG.kvk}<br />
+            {COMPANY.name} (trading as {SITE_CONFIG.fullName}), Chamber of Commerce (KVK) {COMPANY.kvk}<br />
             <a href={`mailto:${SITE_CONFIG.email}`} style={mail}>{SITE_CONFIG.email}</a>
           </p>
         </section>

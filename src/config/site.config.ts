@@ -15,13 +15,15 @@ export const SITE_CONFIG = {
   email: 'info@autosleutel24.nl',
 
   address: {
-    street: '', // Mobile service-area business — no storefront shown
+    // CarKey24's registered office — the legal seller identity (art. 3:15d BW).
+    // Mirrors the webshop config. The business is mobile; this is not a storefront.
+    street: 'Kapelstraat 9c',
     // Matches the base city on the real Google Business Profile — "Midden-
     // Nederland" isn't a real place Google can match NAP data against, and
     // a mismatch here works against local ranking, not for it.
     city: 'Bussum',
     region: 'Noord-Holland',
-    postal: '',
+    postal: '1404 HT',
     country: 'NL',
   },
   // Service area: 75km radius centred on Bussum/Gooi HQ

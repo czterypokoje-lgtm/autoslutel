@@ -26,7 +26,8 @@
  * Enhanced conversions for leads through gtag('set', 'user_data') below —
  * gtag hashes them in the browser. The dataLayer copy is for other tags;
  * nothing in the GTM container reads it for Google Ads.
- * Consent Mode is configured in layout.tsx and gates what actually leaves.
+ * Without the matching consent nothing is queued: the GA4 event needs
+ * statistics, everything else (and any email or phone) needs marketing.
  *
  * Never throws. A blocked or missing tag manager is normal — an ad blocker,
  * a declined consent banner — and a lead that was already saved to the
@@ -34,6 +35,7 @@
  */
 
 import { toE164NL } from '@/lib/phone';
+import { readConsent } from '@/lib/consent';
 
 declare global {
   interface Window {
@@ -64,6 +66,8 @@ const clean = (value: string | null | undefined): string | undefined => {
 
 export function reportLeadConversion(lead: LeadConversion): void {
   if (typeof window === 'undefined') return;
+  const consent = readConsent();
+  if (!consent?.statistics && !consent?.marketing) return;
 
   const email = clean(lead.email);
   const phone = clean(lead.phone);
@@ -75,21 +79,23 @@ export function reportLeadConversion(lead: LeadConversion): void {
     window.dataLayer.push({
       event: 'lead_form_submit',
       lead_source: lead.source,
-      email,
-      phone_number: phone,
-      /* The shape Facebook Pixel's advanced matching expects. */
-      user_data: {
-        email_address: email,
+      ...(consent.marketing && {
+        email,
         phone_number: phone,
-        address: { postal_code: postcode, city },
-        external_id: email ?? phone,
-      },
+        /* The shape Facebook Pixel's advanced matching expects. */
+        user_data: {
+          email_address: email,
+          phone_number: phone,
+          address: { postal_code: postcode, city },
+          external_id: email ?? phone,
+        },
+      }),
     });
 
     /* Direct gtag call as well as the dataLayer push: the container is the
        normal path, but a standalone gtag.js has existed on this site before
        and this costs nothing if no gtag is present. */
-    if (typeof window.gtag === 'function') {
+    if (consent.marketing && typeof window.gtag === 'function') {
       /* Enhanced conversions for leads: user data is set before the
          conversion so Google hashes it and attaches it to that ping. */
       // The phone must be E.164 ("+31611751231"): gtag hashes it as given, and
@@ -103,7 +109,9 @@ export function reportLeadConversion(lead: LeadConversion): void {
         send_to: 'AW-18511036958/jFYACMWqspwdEJ6E4PpE',
         transport_type: 'beacon',
       });
+    }
 
+    if (consent.statistics && typeof window.gtag === 'function') {
       // GA4 only, so GA4 can mark it a key event. The GTM container has no GA4
       // event tag for this; if one is ever added there, remove this call or
       // every form lead is counted twice. No personal data goes to GA4.
@@ -120,6 +128,7 @@ export function reportLeadConversion(lead: LeadConversion): void {
      * same name — `lead_form_submit`, deliberately identical to the GTM
      * trigger so there is one name to remember rather than two.
      */
+    if (!consent.marketing) return;
     window.uetq = window.uetq || [];
     window.uetq.push('event', 'lead_form_submit', {
       event_category: lead.source,

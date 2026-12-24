@@ -12,6 +12,8 @@ import { tagLeadClaritySession } from '@/lib/clarity';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import styles from './VehicleWizard.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { serviceLimit } from '@/lib/serviceLimits';
 import { SITE_CONFIG } from '@/config/site.config';
 import type { Lang } from '@/config/english';
@@ -612,6 +614,8 @@ export default function VehicleWizard({ fallback, city = '', lang = 'nl' }: Prop
             <button type="submit" className={styles.cta} disabled={sending}>
               {sending ? t.sending : t.callMeBack}
             </button>
+            <PrivacyNote lang={lang} />
+            <PartnerDisclosure lang={lang} />
           </form>
         )}
         {/* ── 3. How does the car start ── */}

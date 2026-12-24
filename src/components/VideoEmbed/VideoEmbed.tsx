@@ -56,8 +56,8 @@ export default function VideoEmbed({
            * player is built only when somebody presses play, and then with
            * autoplay so the press is the only one needed.
            *
-           * youtube-nocookie still sets nothing until that press, which keeps
-           * the embed out of the consent banner's way.
+           * youtube-nocookie still loads nothing until that press, and the line
+           * under the player says what the press does.
            */
           <button
             type="button"
@@ -85,6 +85,14 @@ export default function VideoEmbed({
           </button>
         )}
       </div>
+
+      {playing ? null : (
+        <p className={styles.privacy}>
+          {en
+            ? 'When you play the video, YouTube (Google) receives data such as your IP address.'
+            : 'Als u de video afspeelt, ontvangt YouTube (Google) gegevens zoals uw IP-adres.'}
+        </p>
+      )}
 
       {caption ? (
         en ? (

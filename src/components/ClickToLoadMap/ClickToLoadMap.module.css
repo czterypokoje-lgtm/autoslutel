@@ -1,0 +1,37 @@
+/* Fills the box the map will take, so loading it moves nothing on the page. */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  background: #e8eaf0;
+  text-align: center;
+}
+
+.button {
+  padding: 0.8rem 1.6rem;
+  border: none;
+  border-radius: 10px;
+  background: #0d2137;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note {
+  max-width: 34ch;
+  margin: 0;
+  color: #334155;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.note a {
+  color: inherit;
+  text-decoration: underline;
+}

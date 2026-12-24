@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import styles from './KentekenForm.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { SITE_CONFIG } from '@/config/site.config';
 import { reportLeadConversion } from '@/lib/leadTracking';
 import { tagLeadClaritySession } from '@/lib/clarity';
@@ -186,6 +188,8 @@ export default function KentekenForm() {
           >
             {isSubmitting ? 'Verzenden...' : 'Prijs opvragen'}
           </button>
+          <PrivacyNote style={{ color: '#475569', textAlign: 'center' }} />
+          <PartnerDisclosure style={{ color: '#475569', textAlign: 'center' }} />
 
           <span style={{ color: '#475569', display: 'block', textAlign: 'center', marginTop: '1rem' }}>of bel direct</span>
 

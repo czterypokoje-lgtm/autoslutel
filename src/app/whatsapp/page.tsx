@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
 import { WHATSAPP_REF_PATTERN } from '@/lib/adClickId';
 
@@ -61,6 +62,10 @@ export default async function WhatsAppRedirectPage({
           >
             Open WhatsApp Direct →
           </a>
+          <p style={{ color: '#94a3b8', fontSize: '0.8rem', margin: '1.25rem 0 0', lineHeight: 1.6 }}>
+            WhatsApp is van Meta en verwerkt uw telefoonnummer en berichten. Lees hoe wij met uw gegevens omgaan in ons{' '}
+            <Link href="/privacybeleid" style={{ color: 'inherit', textDecoration: 'underline' }}>privacybeleid</Link>.
+          </p>
           <script
             dangerouslySetInnerHTML={{
               __html: `window.location.replace(${JSON.stringify(TARGET_WA_URL)});`,

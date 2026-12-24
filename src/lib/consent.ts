@@ -89,6 +89,7 @@ export function readConsent(): ConsentState | null {
 }
 
 export function writeConsent(choice: { statistics: boolean; marketing: boolean }): ConsentState {
+  const previous = readConsent();
   const state: ConsentState = {
     version: CONSENT_VERSION,
     at: new Date().toISOString(),
@@ -120,7 +121,58 @@ export function writeConsent(choice: { statistics: boolean; marketing: boolean }
   }
   applyConsent(state);
   notifyConsentChanged();
+
+  /*
+   * Consent withdrawn while the scripts are already running. A loaded script
+   * cannot be unloaded, so Clarity is told to stop and the page is reloaded:
+   * the fresh document reads the new choice and never loads them.
+   */
+  const withdrawn =
+    (previous?.statistics && !state.statistics) || (previous?.marketing && !state.marketing);
+  if (withdrawn) {
+    if (!state.statistics) window.clarity?.('stop');
+    window.location.reload();
+  }
   return state;
+}
+
+/** Campaign labels of this visit (PhoneConversionTracker), only kept with marketing consent. */
+export const AD_SOURCE_KEY = 'as24_ad_source';
+
+/*
+ * First-party cookies of the tags below, per category, plus our own ad-click
+ * cookies. Third-party cookies (IDE, MUID, CLID) are on the providers' domains
+ * and cannot be removed from here.
+ */
+const STATISTICS_COOKIES = /^(_ga|_ga_.+|_clck|_clsk)$/;
+const MARKETING_COOKIES =
+  /^(_gcl_.+|_uetsid|_uetvid|_fbp|_fbc|__oppref|__oppcref|__obref|as24_clickid|gclid|wbraid|gbraid|msclkid)$/;
+
+/** Removes the cookies of every category the visitor has not (or no longer) accepted. */
+export function clearRefusedCookies(state: ConsentState | null): void {
+  if (typeof document === 'undefined') return;
+  try {
+    const root = window.location.hostname.replace(/^www\./, '');
+    for (const pair of document.cookie.split('; ')) {
+      const name = pair.split('=')[0];
+      const refused =
+        (!state?.statistics && STATISTICS_COOKIES.test(name)) ||
+        (!state?.marketing && MARKETING_COOKIES.test(name));
+      if (!refused) continue;
+      // Host-only and on the root domain: the tags use the second, our own code the first.
+      document.cookie = `${name}=;path=/;max-age=0`;
+      document.cookie = `${name}=;path=/;domain=.${root};max-age=0`;
+    }
+    if (!state?.marketing) window.sessionStorage.removeItem(AD_SOURCE_KEY);
+  } catch {
+    // Storage blocked: then there is nothing to remove either.
+  }
+}
+
+function gtag(..._args: unknown[]) {
+  window.dataLayer = window.dataLayer || [];
+  // eslint-disable-next-line prefer-rest-params
+  window.dataLayer.push(arguments);
 }
 
 /**
@@ -132,12 +184,6 @@ export function applyConsent(state: ConsentState | null): void {
 
   const statistics = state?.statistics ?? false;
   const marketing = state?.marketing ?? false;
-
-  window.dataLayer = window.dataLayer || [];
-  function gtag(..._args: unknown[]) {
-    // eslint-disable-next-line prefer-rest-params
-    window.dataLayer!.push(arguments);
-  }
 
   gtag('consent', 'update', {
     analytics_storage: statistics ? 'granted' : 'denied',
@@ -161,14 +207,87 @@ export function applyConsent(state: ConsentState | null): void {
   });
 
   // Let GTM trigger tags that wait for a decision.
+  window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: 'consent_update',
     consent_statistics: statistics,
     consent_marketing: marketing,
   });
 
-  if (statistics) loadClarity();
-  if (marketing) loadOpenAIPixel();
+  clearRefusedCookies(state);
+
+  if (statistics) {
+    loadTagManager();
+    loadClarity();
+  }
+  if (marketing) {
+    loadGoogleAds();
+    loadUet();
+    loadOpenAIPixel();
+  }
+}
+
+/*
+ * The third-party tags. None of them is in the page until the visitor accepts
+ * its category: with Consent Mode alone they still loaded and sent "cookieless"
+ * requests to Google and Microsoft after a refusal, and Clarity recorded.
+ *
+ * Production hostname only, so previews and localhost never count as visitors,
+ * and never on /admin: the CRM is staff traffic.
+ */
+function mayLoadTags(): boolean {
+  return (
+    PROD_HOSTNAMES.includes(window.location.hostname) &&
+    !window.location.pathname.startsWith('/admin')
+  );
+}
+
+function addScript(id: string, src: string): HTMLScriptElement {
+  const s = document.createElement('script');
+  s.id = id;
+  s.async = true;
+  s.src = src;
+  document.head.appendChild(s);
+  return s;
+}
+
+/**
+ * Google Tag Manager, with GA4 (G-C4WR7TYCTV) inside it.
+ *
+ * Under statistics, not marketing, because the container also carries its own
+ * Microsoft Clarity tag (project y6cltt94dd, seen in version 13). That tag does
+ * not wait for Consent Mode: it is what kept recording after "Weigeren".
+ */
+function loadTagManager(): void {
+  if (!mayLoadTags() || document.getElementById('as24-gtm')) return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  addScript('as24-gtm', 'https://www.googletagmanager.com/gtm.js?id=GTM-PRT75SWX');
+}
+
+/** Google Ads gtag.js (AW-18511036958), next to GTM so conversions do not depend on the container. */
+function loadGoogleAds(): void {
+  if (!mayLoadTags() || document.getElementById('as24-gads')) return;
+  gtag('js', new Date());
+  // Page views on, so the tag shows as active and remarketing lists fill.
+  gtag('config', 'AW-18511036958', { allow_enhanced_conversions: true });
+  addScript('as24-gads', 'https://www.googletagmanager.com/gtag/js?id=AW-18511036958');
+}
+
+/** Microsoft Advertising UET (ti 97270067): its standard loader. */
+function loadUet(): void {
+  if (!mayLoadTags() || document.getElementById('as24-uet')) return;
+  const ts = Date.now();
+  addScript('as24-uet', 'https://bat.bing.net/bat.js?ti=97270067').onload = () => {
+    const w = window as unknown as {
+      uetq: unknown;
+      UET?: new (options: object) => { push: (event: string) => void };
+    };
+    if (!w.UET) return;
+    const uet = new w.UET({ ti: '97270067', enableAutoSpaTracking: true, ts, q: w.uetq });
+    w.uetq = uet;
+    uet.push('pageLoad');
+  };
 }
 
 /**

@@ -23,9 +23,8 @@ import {
  *  - "Weigeren" and "Accepteren" are the same size and weight, which the AVG
  *    requires — refusing must be as easy as accepting.
  *
- * Nothing that stores personal data runs before a choice is made: Google tags
- * start with Consent Mode defaults of "denied" (set in layout.tsx) and Clarity
- * is not loaded at all until statistics are accepted.
+ * No third-party tag is loaded before a choice is made, or after a refusal:
+ * applyConsent (src/lib/consent.ts) adds each one when its category is accepted.
  */
 export default function ConsentBanner() {
   // localStorage does not exist during SSR, so the stored choice is read
@@ -169,8 +168,8 @@ export default function ConsentBanner() {
                 <span className={styles.optionName}>Marketing</span>
                 <span className={styles.optionDesc}>
                   {en
-                    ? 'Google Ads and OpenAI Ads. Measures which ads lead to an enquiry and makes more relevant ads possible.'
-                    : 'Google Ads en OpenAI Ads. Meet welke advertenties tot een aanvraag leiden en maakt relevantere advertenties mogelijk.'}
+                    ? 'Google Ads, Microsoft Advertising and OpenAI Ads. Measures which ads lead to an enquiry and makes more relevant ads possible.'
+                    : 'Google Ads, Microsoft Advertising en OpenAI Ads. Meet welke advertenties tot een aanvraag leiden en maakt relevantere advertenties mogelijk.'}
                 </span>
               </span>
             </label>

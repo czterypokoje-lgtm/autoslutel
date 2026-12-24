@@ -83,7 +83,7 @@ export default function KentekenBestellenPage() {
 
   const trustItems = [
     '24/7 Beschikbaar',
-    'Gemiddelde beoordeling 5.0/5',
+    '5.0/5 op Google',
     '100% Mobiele Service',
     '12 Maanden Garantie',
     'Vakwerk met garantie'
@@ -118,14 +118,6 @@ export default function KentekenBestellenPage() {
             </p>
 
             <HorizontalKentekenForm />
-
-            <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#fff', fontSize: '0.95rem', fontWeight: 600 }}>
-              <span style={{ fontSize: '1.1rem' }}>Uitstekend</span>
-              <div style={{ display: 'flex', gap: '2px', backgroundColor: '#00b67a', padding: '2px 4px', borderRadius: '2px' }}>
-                <span style={{ color: '#fff' }}>★</span><span style={{ color: '#fff' }}>★</span><span style={{ color: '#fff' }}>★</span><span style={{ color: '#fff' }}>★</span><span style={{ color: '#fff' }}>★</span>
-              </div>
-              
-            </div>
           </div>
         </section>
 

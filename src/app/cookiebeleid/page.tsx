@@ -27,9 +27,11 @@ const CATEGORIES = [
     name: 'Noodzakelijk',
     consent: 'Altijd actief — geen toestemming vereist',
     intro:
-      'Nodig om de website te laten werken en om uw cookiekeuze te onthouden. Deze cookies worden niet gebruikt om u te volgen.',
+      'Nodig om de website te laten werken, uw cookiekeuze te onthouden en klikfraude op onze advertenties te herkennen. Deze cookies worden niet gebruikt om u te volgen.',
     rows: [
-      ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
+      ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze (cookie en lokale opslag)', '6 maanden'],
+      ['as24_adv', 'Autosleutel24', 'Alleen na een klik op een advertentie: controleert of een echte bezoeker de pagina opende', '30 minuten'],
+      ['as24-chat-v2, as24-chat-v2:open', 'Autosleutel24', 'Onthoudt uw gesprek in het chatvenster (sessieopslag)', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -50,13 +52,29 @@ const CATEGORIES = [
     intro:
       'Meet welke advertentie tot een aanvraag heeft geleid en maakt relevantere advertenties mogelijk.',
     rows: [
+      ['as24_clickid, gclid, gbraid, wbraid, msclkid', 'Autosleutel24', 'Onthoudt via welke advertentie u kwam (Google, Microsoft of ChatGPT)', '90 dagen'],
+      ['as24_ad_source', 'Autosleutel24', 'Onthoudt de campagne van dit bezoek (sessieopslag)', 'Tot u het tabblad sluit'],
       ['_gcl_au', 'Google Ads', 'Meet conversies uit advertenties', '90 dagen'],
       ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
       ['_uetsid, _uetvid, MUID', 'Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
+      ['__oppref, __obref', 'OpenAI Ads (ChatGPT)', 'Meet conversies uit advertenties', '30 dagen (__oppref), 1 jaar (__obref)'],
       ['_fbp, _fbc', 'Meta (Facebook en Instagram), alleen in de webshop', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },
+  {
+    name: 'Kaarten en video',
+    consent: 'Alleen als u zelf op "Kaart laden" of op de afspeelknop klikt',
+    intro:
+      'Google Maps en YouTube laden niet vanzelf. Pas na uw klik ontvangt Google gegevens zoals uw IP-adres en kan Google cookies plaatsen.',
+    rows: [
+      ['NID', 'Google Maps', 'Onthoudt voorkeuren en wordt door Google ook voor advertenties gebruikt', '6 maanden'],
+      ['Opslag van YouTube', 'YouTube (Google)', 'Speelt de video af en onthoudt instellingen van de speler', 'Bepaald door YouTube'],
+    ],
+  },
 ];
+
+/** Change this by hand when the list changes; a build date is not an update. */
+const LAST_UPDATED = '23 december 2026';
 
 const cell: React.CSSProperties = {
   padding: '0.6rem 0.75rem',
@@ -79,7 +97,7 @@ export default function CookiePage() {
         <div style={{ maxWidth: 800, margin: '0 auto' }}>
           <h1 style={{ color: '#fff' }}>Cookiebeleid</h1>
           <p style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Laatste update: {new Date().toLocaleDateString('nl-NL')}
+            Laatste update: {LAST_UPDATED}
           </p>
         </div>
       </section>
@@ -89,7 +107,9 @@ export default function CookiePage() {
           Een cookie is een klein tekstbestand dat bij uw bezoek op uw apparaat
           wordt opgeslagen. Wij plaatsen alleen noodzakelijke cookies zonder uw
           toestemming. Cookies voor statistieken en marketing worden pas
-          geplaatst nadat u daarvoor toestemming heeft gegeven.
+          geplaatst nadat u daarvoor toestemming heeft gegeven; tot dan laden wij
+          de scripts van Google, Microsoft en OpenAI niet. Bezoeken tellen wij
+          met Vercel Web Analytics, dat geen cookies gebruikt.
         </p>
 
         {CATEGORIES.map((cat) => (
@@ -156,7 +176,7 @@ export default function CookiePage() {
             Doorgifte en vragen
           </h2>
           <p style={{ lineHeight: 1.7, fontSize: '0.95rem' }}>
-            Google en Microsoft kunnen gegevens verwerken buiten de Europese
+            Google, Microsoft en OpenAI kunnen gegevens verwerken buiten de Europese
             Economische Ruimte. Meer over hoe wij met persoonsgegevens omgaan
             leest u in ons <Link href="/privacybeleid">privacybeleid</Link>.
             Vragen? Mail naar {SITE_CONFIG.email}. U kunt ook een klacht

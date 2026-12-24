@@ -456,7 +456,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                 id: 'feature-5',
                 icon: <Image src="/images/icon_insurance.webp" alt="Garantie" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: 'Vakwerk met garantie',
-                description: '12 maanden garantie op ons werk. We werken samen met alle grote verzekeraars.',
+                description: '12 maanden garantie op ons werk. U krijgt een factuur die u bij uw eigen verzekeraar kunt indienen. Of u iets vergoed krijgt, hangt af van uw polis.',
                 linkText: 'Lees meer over verzekering',
                 linkUrl: '/blog/verzekering-dekt-autosleutel-vervangen'
               }
@@ -885,7 +885,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
 
         {/* ── PARTNER LOCATION ──────────────────────────────────
           A real partner garage in or near this city (src/config/partnerLocations.ts):
-          address card with an auto-loading Google map. The partner's name and
+          address card with a tap-to-load Google map. The partner's name and
           phone are not shown on the page (owner's choice, 25 Oct 2026); the
           call and appointment buttons go to Autosleutel24. */}
         {partner && (

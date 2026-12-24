@@ -98,6 +98,13 @@ export function reviewWhen(when: string, lang: Lang = 'nl'): string {
   return lang === 'en' ? WHEN_EN[when] ?? when : when;
 }
 
+/* Omnibus rules: say whether and how reviews are checked. We copy them from Google and check nothing ourselves. */
+export function reviewSource(lang: Lang = 'nl'): string {
+  return lang === 'en'
+    ? 'Reviews come from our Google profile. We do not check ourselves whether the writer was a customer.'
+    : 'Reviews komen van ons Google-profiel. Wij controleren niet zelf of de schrijver klant was.';
+}
+
 export default function GoogleReviewsCta({ title, intro, limit, lang = 'nl' }: GoogleReviewsCtaProps) {
   const profileUrl = SITE_CONFIG.social.google;
   const en = lang === 'en';
@@ -132,7 +139,8 @@ export default function GoogleReviewsCta({ title, intro, limit, lang = 'nl' }: G
           </div>
         ))}
       </div>
-      <div style={{ marginTop: '1.5rem' }}>
+      <p style={{ margin: '1.25rem 0 0', fontSize: '0.8rem', color: 'var(--gray-500)' }}>{reviewSource(lang)}</p>
+      <div style={{ marginTop: '0.75rem' }}>
         <a
           href={profileUrl}
           target="_blank"

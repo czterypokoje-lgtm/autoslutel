@@ -5,6 +5,8 @@ import { tagLeadClaritySession } from '@/lib/clarity';
 
 import React, { useState, useRef } from 'react';
 import styles from './HorizontalKentekenForm.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { SITE_CONFIG } from '@/config/site.config';
 import { publicQuoteFor, type StartType, type WorkingKeyType } from '@/lib/publicQuote';
 
@@ -317,6 +319,8 @@ export default function HorizontalKentekenForm() {
           </span>
         )}
       </div>
+      <PrivacyNote style={{ color: '#475569' }} />
+      <PartnerDisclosure style={{ color: '#475569' }} />
     </div>
   );
 }

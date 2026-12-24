@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 
 export const metadata: Metadata = {
   title: {
@@ -159,14 +160,16 @@ export default function OverOnsPage() {
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1.5rem', marginBottom: '4rem' }}>
           {[
-            { num: `${SITE_CONFIG.rating}★`, label: 'Google Score', sub: 'Top beoordeeld op Google' },
+            { num: `${SITE_CONFIG.rating}★`, label: 'Google Score', sub: 'Bekijk de reviews op Google', href: SITE_CONFIG.social.google },
             { num: '34 min', label: 'Gemiddelde reactietijd', sub: 'Op locatie' },
             { num: '24/7', label: 'Bereikbaar', sub: 'Voor spoedgevallen in de gehele regio' },
           ].map((s) => (
             <div key={s.label} style={{ textAlign: 'center', padding: '2rem', background: '#fff', border: '1px solid var(--color-border)', borderRadius: '12px' }}>
               <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--color-primary)', marginBottom: '0.25rem' }}>{s.num}</div>
               <div style={{ fontWeight: 700, marginBottom: '0.25rem', fontSize: '0.9rem' }}>{s.label}</div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{s.sub}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                {'href' in s ? <a href={s.href} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{s.sub}</a> : s.sub}
+              </div>
             </div>
           ))}
         </div>
@@ -178,6 +181,8 @@ export default function OverOnsPage() {
           <p>
             Berkan Acarol en zijn team werken altijd met de nieuwste software voor sleutel- en voertuigdiagnose. Waar een standaard garage stopt, gaan wij verder. Wij zijn gespecialiseerd in complexe voertuigelektronica, het lezen van EEPROM, CAN-bus beveiliging en het inleren van transponderchips op fabrieksniveau.
           </p>
+          <h3>Wie komt er bij u langs?</h3>
+          <PartnerDisclosure style={{ margin: '0 0 1rem', fontSize: 'inherit', lineHeight: 'inherit', opacity: 1 }} />
           <h3>Geen Tussenpersonen of Dure Callcenters</h3>
           <p>
             Wanneer u ons noodnummer belt, krijgt u geen callcenter aan de lijn, maar direct een deskundige monteur.

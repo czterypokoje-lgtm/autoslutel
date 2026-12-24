@@ -202,88 +202,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           `}
         </Script>
         {/*
-          Google Tag Manager — production hostname only. Every Vercel preview
-          deploy (autoslutel-git-*-nethoreca.vercel.app) and every localhost
-          dev session renders this exact layout, so without this check the
-          CRM team testing the admin panel fires the same GTM container as a
-          real customer — GA4 events, the Google Ads "generate_lead"
-          conversion, Clarity — inflating conversion counts with staff
-          testing and polluting session recordings with admin traffic.
-          Checked client-side (not via next/headers) because reading the
-          request Host header in this root layout would force every page in
-          the site out of static generation.
-
-          The hostname alone never covered the CRM itself: /admin on the
-          production domain loaded every tag, so staff opening leads and
-          tapping a customer's WhatsApp button counted as visitors and taps.
-          The /admin path check is on all three loaders (GTM, Google Ads, UET).
+          Google Tag Manager, Google Ads, Microsoft UET and Clarity are not in
+          this file. src/lib/consent.ts adds each one only after the visitor
+          accepts its category, on the production hostname and never on /admin.
+          There is no GTM <noscript> iframe either: a browser without JavaScript
+          cannot show the banner, so it cannot have consented.
         */}
-        <Script id="gtm-script">
-          {`
-            if ((window.location.hostname === 'www.autosleutel24.nl' || window.location.hostname === 'autosleutel24.nl') && !window.location.pathname.startsWith('/admin')) {
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','GTM-PRT75SWX');
-            }
-          `}
-        </Script>
-
-        {/* Google Ads Standalone gtag.js (AW-18511036958) - Added to guarantee conversions bypassing GTM complexity */}
-        <Script id="google-ads-config">
-          {`
-            if ((window.location.hostname === 'www.autosleutel24.nl' || window.location.hostname === 'autosleutel24.nl') && !window.location.pathname.startsWith('/admin')) {
-              const adsScript = document.createElement('script');
-              adsScript.async = true;
-              adsScript.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18511036958';
-              document.head.appendChild(adsScript);
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){window.dataLayer.push(arguments);}
-              // Page views on, so the tag shows as active and remarketing lists fill.
-              gtag('config', 'AW-18511036958', { allow_enhanced_conversions: true });
-            }
-          `}
-        </Script>
-        {/* End Google Tag Manager */}
 
         {/*
-          ── MICROSOFT ADVERTISING UET (ti 97270067) ──
-
-          Same production-hostname guard as GTM above: every Vercel preview
-          and every localhost session renders this layout, and staff clicking
-          around the admin panel must not register as Bing traffic.
-
-          Consent is pushed BEFORE the loader, for the same reason the Google
-          defaults are: ad_storage starts denied and is raised only when the
-          visitor accepts marketing cookies. Microsoft requires this for EEA
-          visitors under the ePrivacy Directive and the GDPR, and the real
-          "granted" comes from applyConsent() in src/lib/consent.ts — the same
-          function that already updates Google, so one banner decision drives
-          both and they cannot disagree.
+          Microsoft Advertising has its own consent channel. Queued before the
+          tag can load, for the same reason as the Google defaults above; the
+          real "granted" comes from applyConsent() in src/lib/consent.ts.
         */}
         <Script id="uet-consent-default" strategy="beforeInteractive">
           {`
             window.uetq = window.uetq || [];
             window.uetq.push('consent', 'default', { ad_storage: 'denied' });
-          `}
-        </Script>
-        <Script id="uet-tag">
-          {`
-            if ((window.location.hostname === 'www.autosleutel24.nl' || window.location.hostname === 'autosleutel24.nl') && !window.location.pathname.startsWith('/admin')) {
-              (function(w,d,t,u,o){
-                w[u]=w[u]||[],o.ts=(new Date).getTime();
-                var n=d.createElement(t);
-                n.src="https://bat.bing.net/bat.js?ti="+o.ti+("uetq"!=u?"&q="+u:""),
-                n.async=1,
-                n.onload=n.onreadystatechange=function(){
-                  var s=this.readyState;
-                  s&&"loaded"!==s&&"complete"!==s||(o.q=w[u],w[u]=new UET(o),w[u].push("pageLoad"),n.onload=n.onreadystatechange=null)
-                };
-                var i=d.getElementsByTagName(t)[0];
-                i.parentNode.insertBefore(n,i);
-              })(window, document, "script", "uetq", { ti:"97270067", enableAutoSpaTracking:true });
-            }
           `}
         </Script>
         {/*
@@ -309,22 +243,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AdParameterTracker />
         <AdVisitBeacon />
         <PhoneConversionTracker />
-        {/*
-          Google Tag Manager (noscript) — left unconditional. Gating this on
-          hostname needs the request Host header, which (see gtm-script
-          above) would cost the whole site its static generation. The
-          exposure is a JS-disabled browser hitting a preview/localhost URL,
-          which does not happen in practice for internal CRM testing.
-        */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-PRT75SWX"
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-          />
-        </noscript>
-        {/* End Google Tag Manager (noscript) */}
         
         <GlobalHeader />
         {children}

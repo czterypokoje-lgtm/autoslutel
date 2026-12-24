@@ -5,6 +5,8 @@ import { tagLeadClaritySession } from '@/lib/clarity';
 
 import React, { useState } from 'react';
 import styles from './B2BForm.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 
 /**
  * The enquiry form on the zakelijk pages.
@@ -141,6 +143,9 @@ export default function B2BForm({
       <button className={styles.submit} type="submit" disabled={sending}>
         {sending ? 'Versturen…' : 'Voorstel aanvragen'}
       </button>
+      <PrivacyNote />
+      {/* Not for technicians who apply: they are the partner, not the customer. */}
+      {segment !== 'monteur' && <PartnerDisclosure />}
     </form>
   );
 }

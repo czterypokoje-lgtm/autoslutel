@@ -13,6 +13,8 @@ import { reportLeadConversion } from "@/lib/leadTracking";
 import { tagLeadClaritySession } from "@/lib/clarity";
 import type { Lang } from "@/config/english";
 import styles from "./LeadCaptureForm.module.css";
+import PrivacyNote from "@/components/PrivacyNote/PrivacyNote";
+import PartnerDisclosure from "@/components/PartnerDisclosure/PartnerDisclosure";
 
 declare global {
   interface Window {
@@ -413,6 +415,8 @@ export default function LeadCaptureForm({ city = "", phone, theme = 'dark', init
           {submitted ? t.sending : t.submit}
         </button>
       </form>
+      <PrivacyNote lang={lang} style={{ color: theme === 'light' ? '#334155' : '#fff' }} />
+      <PartnerDisclosure lang={lang} style={{ color: theme === 'light' ? '#334155' : '#fff' }} />
 
     </div>
   );

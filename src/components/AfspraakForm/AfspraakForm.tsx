@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import styles from './AfspraakForm.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { SITE_CONFIG } from '@/config/site.config';
 import { CITIES } from '@/config/cities';
 import { SERVICE_REGIONS } from '@/config/regions';
@@ -218,6 +220,8 @@ export default function AfspraakForm() {
       <button type="submit" className={styles.submit} disabled={isSubmitting}>
         {isSubmitting ? 'Versturen...' : 'Afspraak aanvragen'}
       </button>
+      <PrivacyNote style={{ color: 'var(--navy-100)' }} />
+      <PartnerDisclosure style={{ color: 'var(--navy-100)' }} />
     </form>
   );
 }

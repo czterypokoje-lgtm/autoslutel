@@ -1,14 +1,15 @@
+import { readConsent } from '@/lib/consent';
+
 /**
  * First-party capture of the ad click id (gclid/wbraid/gbraid/msclkid) that
  * brought a visitor here, so a phone call from them — which never touches
  * /api/leads — can still be attributed later. See supabase/migrations/
  * 0053_call_click_attribution.sql for why this needs a table at all.
  *
- * Stored the moment it appears in the URL, before any consent choice: this
- * is a click id, not tracking of behaviour — nothing leaves the browser
- * until a real, completed job later claims it, and exporting that job to
- * Google Ads already goes through its own consent-gated pipeline (see
- * src/app/api/track-call-conversion and .../export-conversions).
+ * Stored and sent only with marketing consent. It is an advertising id kept on
+ * the visitor's device for 90 days, so Telecommunicatiewet art. 11.7a applies
+ * to it like any other marketing cookie, first-party or not. A visitor who
+ * accepts later in the visit is still captured: see LANDING_SEARCH.
  */
 
 /* oppref is ChatGPT ads' click reference: passed back exactly as received, never rebuilt. */
@@ -65,10 +66,16 @@ function fromSearch(search: string): AdClickIds | null {
   return Object.keys(found).length ? found : null;
 }
 
-/** Call once on mount, on every page: if this landing has a click id, remember it. */
+/**
+ * The query string this document was opened with, in memory only. The visitor
+ * may accept two pages further on, when the address bar has lost the click id.
+ */
+export const LANDING_SEARCH = typeof window === 'undefined' ? '' : window.location.search;
+
+/** Call on mount and after every consent change: with consent, remember this landing's click id. */
 export function captureAdClickIdFromUrl(): void {
-  if (typeof window === 'undefined') return;
-  const found = fromSearch(window.location.search);
+  if (typeof window === 'undefined' || !readConsent()?.marketing) return;
+  const found = fromSearch(window.location.search) ?? fromSearch(LANDING_SEARCH);
   if (!found) return;
   try {
     const maxAge = COOKIE_MAX_AGE_DAYS * 24 * 60 * 60;
@@ -92,9 +99,9 @@ export function makeWhatsAppRef(): string {
   return Array.from(bytes, (b) => WHATSAPP_REF_ALPHABET[b % WHATSAPP_REF_ALPHABET.length]).join('');
 }
 
-/** Reads the click id captured earlier this session (or on this exact page load). */
+/** Reads the click id captured earlier (or on this exact page load). Null without marketing consent. */
 export function readAdClickId(): AdClickIds | null {
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || !readConsent()?.marketing) return null;
   const fromUrl = fromSearch(window.location.search);
   if (fromUrl) return fromUrl;
 

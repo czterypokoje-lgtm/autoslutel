@@ -1,8 +1,9 @@
 import React from 'react';
 import { breadcrumbSchema } from '@/utils/schema';
 import type { Metadata } from 'next';
-import { SITE_CONFIG, isBtwConfigured } from '@/config/site.config';
+import { SITE_CONFIG } from '@/config/site.config';
 import { VAT_RATE } from '@/lib/catalog';
+import CompanyIdentity from '@/components/CompanyIdentity/CompanyIdentity';
 
 /**
  * Algemene voorwaarden.
@@ -48,17 +49,12 @@ export default function TermsPage() {
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
         <h2 style={{ ...h2, marginTop: 0 }}>1. Wie wij zijn</h2>
         <p style={p}>
-          {SITE_CONFIG.fullName}, mobiele autosleutelservice, werkzaam in{' '}
-          {SITE_CONFIG.serviceAreaString}.<br />
+          Deze website en de handelsnaam {SITE_CONFIG.fullName} worden geëxploiteerd door onze
+          mobiele autosleutelservice, werkzaam in {SITE_CONFIG.serviceAreaString}:
+        </p>
+        <CompanyIdentity />
+        <p style={p}>
           E-mail: {SITE_CONFIG.email} · Telefoon: {SITE_CONFIG.phone}
-          <br />
-          KvK-nummer: {SITE_CONFIG.kvk}
-          {isBtwConfigured() && (
-            <>
-              <br />
-              Btw-identificatienummer: {SITE_CONFIG.btw}
-            </>
-          )}
         </p>
 
         <h2 style={h2}>2. Waarop deze voorwaarden gelden</h2>

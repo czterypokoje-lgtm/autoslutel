@@ -2,6 +2,7 @@ import Link from 'next/link';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
 import Image from 'next/image';
 import styles from './Footer.module.css';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { SITE_CONFIG, WHATSAPP_URL, isBtwConfigured } from '@/config/site.config';
 import { BRANDS } from '../../config/brands';
 import { BRAND_COUNT } from '@/config/brands';
@@ -90,7 +91,7 @@ function EnglishFooter() {
           <div className={styles.footerBadges}>
             <span>KVK: {SITE_CONFIG.kvk}</span>
             {isBtwConfigured() && <span>VAT: {SITE_CONFIG.btw}</span>}
-            <span>{SITE_CONFIG.rating} ★ Google</span>
+            <span><a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>{SITE_CONFIG.rating} ★ Google-reviews</a></span>
             <span>12-month warranty</span>
           </div>
           <div className={styles.footerContact}>
@@ -130,6 +131,7 @@ function EnglishFooter() {
           <p style={{ fontSize: '0.75rem', opacity: 0.75 }}>
             {SITE_CONFIG.name} is an independent specialist and is not affiliated with the car makes mentioned. Brand names and logos are the property of their respective manufacturers.
           </p>
+          <PartnerDisclosure lang="en" style={{ margin: 0, fontSize: '0.75rem', color: 'rgba(255,255,255,0.65)', opacity: 1 }} />
           <div className={styles.bottomLinks}>
             <Link href="/privacybeleid">{inDutch('Privacy policy')}</Link>
             <Link href="/cookiebeleid">{inDutch('Cookie policy')}</Link>
@@ -166,7 +168,7 @@ export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
             <div className={styles.footerBadges}>
               <span>KVK: {SITE_CONFIG.kvk}</span>
               {isBtwConfigured() && <span>BTW: {SITE_CONFIG.btw}</span>}
-              <span>{SITE_CONFIG.rating} ★ Google</span>
+              <span><a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>{SITE_CONFIG.rating} ★ Google-reviews</a></span>
               <span>12 mnd garantie</span>
             </div>
             <div style={{ marginTop: '1.25rem', marginBottom: '1.5rem' }}>
@@ -305,6 +307,7 @@ export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
             <p style={{ fontSize: '0.75rem', opacity: 0.75 }}>
               {SITE_CONFIG.name} is een onafhankelijke specialist en niet verbonden aan de genoemde automerken. Merknamen en logo&apos;s zijn eigendom van de betreffende fabrikanten.
             </p>
+            <PartnerDisclosure style={{ margin: 0, fontSize: '0.75rem', color: 'rgba(255,255,255,0.65)', opacity: 1 }} />
             <div className={styles.bottomLinks}>
               {/* Legal pages are served by the site itself. The previous
                   iubenda-hosted URLs returned 404, so both footer links were dead. */}

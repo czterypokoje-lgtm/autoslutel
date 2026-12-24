@@ -382,8 +382,8 @@ export function getFaqForBrand(brandName: string): FaqItem[] {
       a: `Ja, als de elektronica (printplaat) van uw ${brandName} sleutel nog intact is, kunnen wij deze vaak voordelig repareren. We vervangen defecte drukknoppen, vernieuwen de batterij en zetten de printplaat over in een gloednieuwe ${brandName} sleutelbehuizing. Dit is een snelle en zeer kostenbesparende oplossing ten opzichte van een compleet nieuwe sleutel kopen.`,
     },
     {
-      q: `Werkt de nieuwe ${brandName} sleutel exact hetzelfde als het origineel?`,
-      a: `Absoluut. Wij leveren hoogwaardige aftermarket autosleutels van hoge kwaliteit voor ${brandName}. De nieuwe sleutel werkt precies zoals u gewend bent: inclusief de afstandsbediening (centrale deurvergrendeling), de juiste startonderbreker-chip (transponder) en eventuele keyless-go of smart key functies die specifiek zijn voor uw ${brandName} model. Bovendien krijgt u bij ons standaard 12 maanden garantie op de sleutel en het inleren.`,
+      q: `Krijg ik een originele ${brandName} sleutel of een aftermarket sleutel?`,
+      a: `Wij leveren allebei en u kiest. Een originele sleutel komt van de fabrikant zelf. Een aftermarket sleutel is door een ander bedrijf gemaakt en geschikt voor uw ${brandName}. Beide programmeren wij voor uw auto en ze doen hetzelfde: deuren openen, de startonderbreker vrijgeven en, als uw model dat heeft, de afstandsbediening of keyless functie. Het verschil zit in de fabrikant en de prijs. U hoort vooraf welke mogelijkheden er voor uw model zijn. Op beide krijgt u standaard 12 maanden garantie, ook op het inleren.`,
     },
     {
       q: `Moet mijn ${brandName} naar de dealer gesleept worden voor een nieuwe sleutel?`,

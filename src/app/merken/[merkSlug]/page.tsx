@@ -234,8 +234,9 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
               </p>
               <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1.08rem', lineHeight: 1.7, marginBottom: '2.2rem' }}>
                 Bent u uw {brand.name} autosleutel kwijt, is de sleutel afgebroken of reageert de Smart Key afstandsbediening niet meer?
-                Wij komen met onze volledig uitgeruste mobiele werkplaats naar u toe en programmeren direct een originele dealer-sleutel in de boordcomputer.
+                Wij komen met onze volledig uitgeruste mobiele werkplaats naar u toe en programmeren direct een nieuwe sleutel in de boordcomputer,
                 <strong> vaak flink goedkoper dan de {brand.name}-dealer</strong>, zonder wegsleepkosten!
+                U kiest zelf: een originele sleutel van de fabrikant of een geschikte aftermarket sleutel. Ze doen hetzelfde, de prijs verschilt.
               </p>
 
             </div>
@@ -402,7 +403,7 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
 
               <div style={{ maxWidth: 780, margin: '0 auto 2.5rem' }}>
                 <p style={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.7, marginBottom: '1rem' }}>
-                  Om u een goed beeld te geven van de kwaliteit die wij leveren, ziet u hieronder voorbeelden van originele {brand.name} sleutels die wij recent hebben bijgemaakt. Wij leveren altijd sleutels van de hoogste kwaliteit, inclusief alle benodigde elektronica (zoals de transponderchip voor de startonderbreker en de afstandsbediening voor de centrale deurvergrendeling).
+                  Om u een goed beeld te geven van de kwaliteit die wij leveren, ziet u hieronder voorbeelden van {brand.name} sleutels die wij recent hebben bijgemaakt. Wij leveren altijd sleutels van de hoogste kwaliteit, inclusief alle benodigde elektronica (zoals de transponderchip voor de startonderbreker en de afstandsbediening voor de centrale deurvergrendeling).
                 </p>
                 <p style={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.7, margin: 0 }}>
                   Elke sleutel wordt op locatie mechanisch gefreesd en direct elektronisch ingeleerd in de boordcomputer van uw {brand.name}. Zo bent u verzekerd van een perfect werkende reservesleutel of nieuwe hoofdsleutel met 12 maanden volledige garantie.

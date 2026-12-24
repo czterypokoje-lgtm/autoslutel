@@ -1,6 +1,13 @@
 'use client';
-import { useEffect } from 'react';
-import { captureAdClickIdFromUrl, makeWhatsAppRef, readAdClickId } from '@/lib/adClickId';
+import { useEffect, useSyncExternalStore } from 'react';
+import { LANDING_SEARCH, captureAdClickIdFromUrl, makeWhatsAppRef, readAdClickId } from '@/lib/adClickId';
+import {
+  AD_SOURCE_KEY as SOURCE_KEY,
+  getConsentServerSnapshot,
+  getConsentSnapshot,
+  readConsent,
+  subscribeConsent,
+} from '@/lib/consent';
 
 declare global {
   interface Window {
@@ -11,7 +18,6 @@ declare global {
   }
 }
 
-const SOURCE_KEY = 'as24_ad_source';
 /** One tap is one event: a second click on the same link inside this window is ignored. */
 const DEDUPE_MS = 2000;
 
@@ -22,10 +28,12 @@ type AdSource = { ad_source?: string; ad_medium?: string; ad_campaign?: string; 
  * utm_* parameters and the ad click id; later pages do not, so it is stored once
  * (sessionStorage, this tab only) and read back when the phone button is tapped.
  * Only labels and a yes/no for the click id are kept here — never the id itself.
+ * Marketing consent only, like the click id.
  */
 function rememberAdSource(): void {
+  if (!readConsent()?.marketing) return;
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(window.location.search || LANDING_SEARCH);
     const found: AdSource = {};
     const source = params.get('utm_source');
     const medium = params.get('utm_medium');
@@ -86,13 +94,15 @@ function readAdSource(): AdSource {
 }
 
 export default function PhoneConversionTracker() {
+  const consent = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
+
   // If this landing carries an ad click id, remember it — a phone call from
   // this visitor never touches /api/leads, so this is the only place that id
   // can be captured before it's gone. See src/lib/adClickId.ts.
   useEffect(() => {
     captureAdClickIdFromUrl();
     rememberAdSource();
-  }, []);
+  }, [consent]);
 
   useEffect(() => {
     const lastFired = new Map<string, number>();
@@ -123,6 +133,11 @@ export default function PhoneConversionTracker() {
       const ref = isWhatsApp && clickIds ? makeWhatsAppRef() : undefined;
       if (ref) addWhatsAppRef(target, ref);
 
+      // Nothing below runs for a visitor who refused or has not chosen: the
+      // tags are not loaded, and events must not pile up for a later "yes".
+      const choice = readConsent();
+      if (!choice?.statistics && !choice?.marketing) return;
+
       // The link is left alone: a tel: link never unloads the page, so the
       // pings below finish on their own, and the call starts on the tap
       // itself (iOS can refuse a dial fired later from a timer).
@@ -145,13 +160,15 @@ export default function PhoneConversionTracker() {
       // straight to the GA4 property through the same consent mode as every other
       // Google tag. If a GA4 event tag for click_to_call is ever added in GTM, remove
       // this call, or every tap will be counted twice.
-      if (typeof window.gtag === 'function') {
+      if (choice.statistics && typeof window.gtag === 'function') {
         window.gtag('event', isTel ? 'click_to_call' : 'click_to_whatsapp', {
           send_to: 'G-C4WR7TYCTV',
           transport_type: 'beacon',
           ...details,
         });
       }
+
+      if (!choice.marketing) return;
 
       // 2. Direct Google Ads conversion ping, counted as one tap (no value).
       if (typeof window.gtag === 'function') {

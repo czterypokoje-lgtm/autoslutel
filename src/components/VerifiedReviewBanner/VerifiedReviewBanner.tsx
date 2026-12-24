@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from './VerifiedReviewBanner.module.css';
-import { REVIEWS, reviewWhen } from '../GoogleReviewsCta/GoogleReviewsCta';
+import { REVIEWS, reviewSource, reviewWhen } from '../GoogleReviewsCta/GoogleReviewsCta';
 import { SITE_CONFIG } from '@/config/site.config';
 import type { Lang } from '@/config/english';
 
@@ -97,14 +97,14 @@ export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?:
           <>
           <div className={styles.supertitle}>5.0 ON GOOGLE</div>
           <h2 className={styles.title}>
-            What Verified Customers{' '}<br/>Say About Our Service
+            What Customers{' '}<br/>Say About Our Service
           </h2>
           </>
           ) : (
           <>
           <div className={styles.supertitle}>5,0 OP GOOGLE</div>
           <h2 className={styles.title}>
-            Wat Geverifieerde Klanten{' '}<br/>Zeggen Over Onze Service
+            Wat Klanten{' '}<br/>Zeggen Over Onze Service
           </h2>
           </>
           )}
@@ -128,6 +128,7 @@ export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?:
           </div>
 
           <p className={styles.reviewText}>{text}</p>
+          <p style={{ margin: '0.5rem 0 0', fontSize: '0.75rem', opacity: 0.75 }}>{reviewSource(lang)}</p>
         </div>
 
         {/* Right Section (Logos) */}

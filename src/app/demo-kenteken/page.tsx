@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { SITE_CONFIG } from '@/config/site.config';
 import styles from './page.module.css';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 
 interface VehicleData {
   kenteken: string;
@@ -185,6 +187,8 @@ export default function DemoKentekenPage() {
                 <button type="submit" className={styles.submitBtn} disabled={submitted}>
                   {submitted ? 'Verzenden...' : 'Ontvang Prijsopgave'}
                 </button>
+                <PrivacyNote />
+                <PartnerDisclosure />
               </form>
             </div>
           )}

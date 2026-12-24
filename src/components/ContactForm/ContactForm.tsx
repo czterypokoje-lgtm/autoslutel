@@ -2,8 +2,11 @@
 
 import { reportLeadConversion } from '@/lib/leadTracking';
 import { tagLeadClaritySession } from '@/lib/clarity';
+import { readConsent } from '@/lib/consent';
 
 import React, { useState } from 'react';
+import PrivacyNote from '@/components/PrivacyNote/PrivacyNote';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 
 declare global {
   interface Window {
@@ -78,22 +81,25 @@ export default function ContactForm() {
          * real, successful submission, and only what the visitor just typed
          * into this form themselves.
          */
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-          event: 'contact_form_submit',
-          email: data.get('email') || undefined,
-          phone_number: data.get('phone') || undefined,
-          // Facebook Pixel Advanced Matching expects these specific keys:
-          user_data: {
-            email_address: data.get('email') || undefined,
+        // Contact details only for a visitor who accepted marketing cookies.
+        if (readConsent()?.marketing) {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'contact_form_submit',
+            email: data.get('email') || undefined,
             phone_number: data.get('phone') || undefined,
-            address: {
-              postal_code: data.get('postcode') || undefined,
-              city: data.get('location') || undefined,
-            },
-            external_id: data.get('email') || data.get('phone') || undefined
-          }
-        });
+            // Facebook Pixel Advanced Matching expects these specific keys:
+            user_data: {
+              email_address: data.get('email') || undefined,
+              phone_number: data.get('phone') || undefined,
+              address: {
+                postal_code: data.get('postcode') || undefined,
+                city: data.get('location') || undefined,
+              },
+              external_id: data.get('email') || data.get('phone') || undefined
+            }
+          });
+        }
         /*
          * Also pushed through the shared reporter, so a single GTM trigger on
          * `lead_form_submit` catches all five lead forms. The
@@ -191,6 +197,8 @@ export default function ContactForm() {
       >
         {status === 'submitting' ? 'Bezig met verzenden...' : '📋 Offerte Aanvragen'}
       </button>
+      <PrivacyNote style={{ margin: 0 }} />
+      <PartnerDisclosure style={{ margin: 0 }} />
     </form>
   );
 }
