@@ -20,6 +20,10 @@ export const metadata: Metadata = {
  * claimed only "analytische cookies (Google Analytics 4, geanonimiseerd)"
  * while Google Ads, DoubleClick and Microsoft Clarity session recording were
  * also running — stating that inaccurately is itself a breach.
+ *
+ * One row per party and purpose, not per cookie name: the AP asks for the
+ * kinds of cookies, the purpose, who receives data and how long it stays.
+ * A new tag or a new party still needs its own row here.
  */
 
 const CATEGORIES = [
@@ -29,9 +33,9 @@ const CATEGORIES = [
     intro:
       'Nodig om de website te laten werken, uw cookiekeuze te onthouden en klikfraude op onze advertenties te herkennen. Deze cookies worden niet gebruikt om u te volgen.',
     rows: [
-      ['as24_consent', 'Autosleutel24', 'Onthoudt uw cookiekeuze (cookie en lokale opslag)', '6 maanden'],
-      ['as24_adv', 'Autosleutel24', 'Alleen na een klik op een advertentie: controleert of een echte bezoeker de pagina opende', '30 minuten'],
-      ['as24-chat-v2, as24-chat-v2:open', 'Autosleutel24', 'Onthoudt uw gesprek in het chatvenster (sessieopslag)', 'Tot u het tabblad sluit'],
+      ['Autosleutel24', 'Onthoudt uw cookiekeuze', '6 maanden'],
+      ['Autosleutel24', 'Alleen na een klik op een advertentie: controleert of een echte bezoeker de pagina opende', '30 minuten'],
+      ['Autosleutel24', 'Onthoudt uw gesprek in het chatvenster', 'Tot u het tabblad sluit'],
     ],
   },
   {
@@ -40,10 +44,8 @@ const CATEGORIES = [
     intro:
       'Helpt ons te begrijpen welke pagina’s werken. Microsoft Clarity maakt daarbij opnames van websessies (muisbewegingen, klikken en scrollgedrag).',
     rows: [
-      ['_ga, _ga_*', 'Google Analytics 4', 'Onderscheidt bezoekers en sessies', '2 jaar'],
-      ['_clck', 'Microsoft Clarity', 'Koppelt sessies aan één bezoeker', '1 jaar'],
-      ['_clsk', 'Microsoft Clarity', 'Bundelt paginaweergaven in één sessie', '1 dag'],
-      ['CLID', 'Microsoft Clarity', 'Identificeert het apparaat', '1 jaar'],
+      ['Google Analytics 4', 'Onderscheidt bezoekers en sessies', '2 jaar'],
+      ['Microsoft Clarity', 'Koppelt paginaweergaven aan één bezoeker en één apparaat en maakt opnames van websessies', 'max. 1 jaar'],
     ],
   },
   {
@@ -52,13 +54,11 @@ const CATEGORIES = [
     intro:
       'Meet welke advertentie tot een aanvraag heeft geleid en maakt relevantere advertenties mogelijk.',
     rows: [
-      ['as24_clickid, gclid, gbraid, wbraid, msclkid', 'Autosleutel24', 'Onthoudt via welke advertentie u kwam (Google, Microsoft of ChatGPT)', '90 dagen'],
-      ['as24_ad_source', 'Autosleutel24', 'Onthoudt de campagne van dit bezoek (sessieopslag)', 'Tot u het tabblad sluit'],
-      ['_gcl_au', 'Google Ads', 'Meet conversies uit advertenties', '90 dagen'],
-      ['IDE, test_cookie', 'Google DoubleClick', 'Advertentiemeting en -targeting', 'max. 1 jaar'],
-      ['_uetsid, _uetvid, MUID', 'Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
-      ['__oppref, __obref', 'OpenAI Ads (ChatGPT)', 'Meet conversies uit advertenties', '30 dagen (__oppref), 1 jaar (__obref)'],
-      ['_fbp, _fbc', 'Meta (Facebook en Instagram), alleen in de webshop', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
+      ['Autosleutel24', 'Onthoudt via welke advertentie u kwam (Google, Microsoft of ChatGPT) en de campagne van dit bezoek', 'max. 90 dagen'],
+      ['Google Ads (incl. DoubleClick)', 'Meet conversies uit advertenties; advertentiemeting en -targeting', 'max. 1 jaar'],
+      ['Microsoft Advertising (Bing)', 'Meet conversies uit advertenties', 'max. 13 maanden'],
+      ['OpenAI Ads (ChatGPT)', 'Meet conversies uit advertenties', 'max. 1 jaar'],
+      ['Meta (Facebook en Instagram), alleen in de webshop', 'Meet conversies uit advertenties op Facebook en Instagram', '90 dagen'],
     ],
   },
   {
@@ -67,14 +67,14 @@ const CATEGORIES = [
     intro:
       'Google Maps en YouTube laden niet vanzelf. Pas na uw klik ontvangt Google gegevens zoals uw IP-adres en kan Google cookies plaatsen.',
     rows: [
-      ['NID', 'Google Maps', 'Onthoudt voorkeuren en wordt door Google ook voor advertenties gebruikt', '6 maanden'],
-      ['Opslag van YouTube', 'YouTube (Google)', 'Speelt de video af en onthoudt instellingen van de speler', 'Bepaald door YouTube'],
+      ['Google Maps', 'Onthoudt voorkeuren en wordt door Google ook voor advertenties gebruikt', '6 maanden'],
+      ['YouTube (Google)', 'Speelt de video af en onthoudt instellingen van de speler', 'Bepaald door YouTube'],
     ],
   },
 ];
 
 /** Change this by hand when the list changes; a build date is not an update. */
-const LAST_UPDATED = '23 december 2026';
+const LAST_UPDATED = '24 december 2026';
 
 const cell: React.CSSProperties = {
   padding: '0.6rem 0.75rem',
@@ -129,10 +129,9 @@ export default function CookiePage() {
               {cat.intro}
             </p>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 520 }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 420 }}>
                 <thead>
                   <tr>
-                    <th style={{ ...cell, fontWeight: 700 }}>Cookie</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Aanbieder</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Doel</th>
                     <th style={{ ...cell, fontWeight: 700 }}>Bewaartermijn</th>
@@ -140,11 +139,10 @@ export default function CookiePage() {
                 </thead>
                 <tbody>
                   {cat.rows.map((r) => (
-                    <tr key={r[0]}>
-                      <td style={{ ...cell, fontFamily: 'monospace' }}>{r[0]}</td>
+                    <tr key={`${r[0]}|${r[1]}`}>
+                      <td style={{ ...cell, fontWeight: 600 }}>{r[0]}</td>
                       <td style={cell}>{r[1]}</td>
                       <td style={cell}>{r[2]}</td>
-                      <td style={cell}>{r[3]}</td>
                     </tr>
                   ))}
                 </tbody>
