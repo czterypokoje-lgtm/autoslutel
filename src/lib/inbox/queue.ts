@@ -145,6 +145,7 @@ export interface Contact {
   lead: {
     id: string;
     name: string | null;
+    brand: string | null;
     car: string | null;
     kenteken: string | null;
     service: string | null;
@@ -435,6 +436,7 @@ export function buildQueue(input: QueueInput): Contact[] {
         ? {
             id: lead.id,
             name: lead.name,
+            brand: lead.brand,
             car: carOf(lead),
             kenteken: lead.kenteken,
             service: lead.service,

@@ -7,7 +7,7 @@ import { snoozeUntil } from '@/lib/inbox/queue';
 import type { Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { Composer, type AiMode, type Draft } from './Composer';
-import { ChannelTag, CHANNELS, clock, cx, dayLabel, duration, Menu, whenLabel } from './ui';
+import { Car, ChannelTag, CHANNELS, clock, cx, dayLabel, duration, Menu, whenLabel } from './ui';
 import type { Channel } from '@/lib/inbox/queue';
 import styles from './inbox.module.css';
 
@@ -75,9 +75,9 @@ export function Thread(props: Props) {
         <button type="button" className={styles.whob} onClick={props.onTogglePanel} title={t('Klantgegevens')}>
           <b>{c.name}</b>
           <span className={styles.subl}>
-            {c.channels.map((ch) => (
-              <ChannelTag key={ch} channel={ch} />
-            ))}
+            {c.lead?.car && <Car brand={c.lead.brand} label={c.lead.car} plate={c.lead.kenteken} />}
+            <ChannelTag channel={c.lastChannel} />
+            {c.channels.length > 1 && <span className={styles.tag} title={c.channels.map((ch) => CHANNELS[ch].label).join(', ')}>+{c.channels.length - 1}</span>}
             <i>{sub}</i>
           </span>
         </button>

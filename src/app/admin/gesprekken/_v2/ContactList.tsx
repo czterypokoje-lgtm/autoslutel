@@ -8,7 +8,7 @@ import { waitMinutes } from '@/lib/inbox/queue';
 import { stageLabel, stageOf } from '@/lib/leadPipeline';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import type { Staff } from '@/lib/inbox/queueData';
-import { Avatar, ChannelTag, CHANNELS, cx, Menu, shortWhen, WaitPill, whenLabel } from './ui';
+import { Avatar, Car, ChannelTag, CHANNELS, cx, Menu, shortWhen, WaitPill, whenLabel } from './ui';
 import styles from './inbox.module.css';
 
 export const VIEWS: { id: View; label: string; Icon: LucideIcon; empty: [string, string] }[] = [
@@ -296,12 +296,12 @@ function Row({ contact: c, selected, now, owner, onSelect, onSwipe }: { contact:
           <span className={styles.r3}>
             <ChannelTag channel={c.lastChannel} />
             {c.channels.length > 1 && <span className={styles.tag} title={c.channels.map((ch) => CHANNELS[ch].label).join(', ')}>+{c.channels.length - 1}</span>}
+            {c.lead?.car ? <Car brand={c.lead.brand} label={c.lead.car} /> : <span className={styles.meta}>{c.lead?.service ?? ''}</span>}
             {c.reason === 'herinnering' && <span className={cx(styles.tag, styles.crit)}><AlarmClock size={11} /> {t('Herinnering')}</span>}
-            {c.hasDraft && <span className={cx(styles.tag, styles.ai)}><Bot size={11} /> {t('Concept')}</span>}
+            {c.hasDraft && <span className={cx(styles.tag, styles.ai)} title={t('Concept van de assistent klaar')}><Bot size={11} />{c.lead?.car ? <span className={styles.sr}>{t('Concept')}</span> : ` ${t('Concept')}`}</span>}
             {c.snoozedUntil && <span className={styles.tag}>{t('tot')} {whenLabel(c.snoozedUntil, now)}</span>}
             {c.expired && <span className={cx(styles.tag, styles.crit)}>{t('Niet beantwoord')}</span>}
-            {c.job ? <span className={cx(styles.tag, styles.ok)}><CheckCheck size={11} /> {t('Klus')}</span> : stage && stage !== 'nieuw' ? <span className={styles.tag}>{t(stageLabel(stage))}</span> : null}
-            <span className={styles.meta}>{c.lead?.car ?? c.lead?.service ?? ''}</span>
+            {c.job ? <span className={cx(styles.tag, styles.ok)}><CheckCheck size={11} /> {t('Klus')}</span> : stage && stage !== 'nieuw' && !c.lead?.car ? <span className={styles.tag}>{t(stageLabel(stage))}</span> : null}
             {owner && <span className={styles.own}>{owner}</span>}
           </span>
         </span>

@@ -12,8 +12,10 @@ import type { PipelineCard } from '@/lib/leadPipelineData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { patchLead } from '../../gesprekken/_v2/api';
 import { ScreenSwitch, TabBar } from '../../gesprekken/_v2/ContactList';
-import { cx, Menu, Plate, WaitPill, whenLabel } from '../../gesprekken/_v2/ui';
+import { Car, ChannelTag, cx, Menu, WaitPill, whenLabel } from '../../gesprekken/_v2/ui';
 import styles from '../../gesprekken/_v2/inbox.module.css';
+
+const PAGE = 25;
 
 interface Props {
   initial: PipelineCard[];
@@ -29,6 +31,8 @@ export function PipelineBoard({ initial, now, staff, me, canPlan, demo = false }
   const router = useRouter();
   const [cards, setCards] = useState(initial);
   const [mine, setMine] = useState(false);
+  /* How many cards each column shows. A column of hundreds is not read, it is scrolled past, and it made the board slow. */
+  const [limits, setLimits] = useState<Partial<Record<Stage, number>>>({});
   const [showLost, setShowLost] = useState(false);
   const [selling, setSelling] = useState<PipelineCard | null>(null);
   const [amount, setAmount] = useState('');
@@ -176,9 +180,14 @@ export function PipelineBoard({ initial, now, staff, me, canPlan, demo = false }
                   {inColumn.length === 0 ? (
                     <div className={styles.cempty}>{column.id === 'ingepland' ? t('Leads met een geplande klus') : t('Sleep een lead hierheen')}</div>
                   ) : (
-                    inColumn.map((card) => (
+                    inColumn.slice(0, limits[column.id] ?? PAGE).map((card) => (
                       <Card key={card.id} card={card} now={now} owner={ownerName(card.ownerId)} columns={columns} canPlan={canPlan} onMove={(to) => apply(card, to)} />
                     ))
+                  )}
+                  {inColumn.length > (limits[column.id] ?? PAGE) && (
+                    <button type="button" className={styles.more} onClick={() => setLimits((all) => ({ ...all, [column.id]: (all[column.id] ?? PAGE) + PAGE }))}>
+                      {t('Toon meer')} ({inColumn.length - (limits[column.id] ?? PAGE)})
+                    </button>
                   )}
                 </Column>
               );
@@ -233,11 +242,7 @@ function Card({ card, now, owner, columns, canPlan, onMove }: { card: PipelineCa
           items={[{ heading: t('Zet op') }, ...columns.map((s) => ({ label: `${s.id === card.stage ? '● ' : ''}${t(s.label)}`, onSelect: () => onMove(s.id), disabled: s.id === card.stage }))]}
         />
       </div>
-      {(card.kenteken || card.car || card.service) && (
-        <div className={styles.k2}>
-          {card.kenteken && <Plate value={card.kenteken} />} {card.car ?? card.service}
-        </div>
-      )}
+      {card.car || card.kenteken ? <Car brand={card.brand} label={card.car} plate={card.kenteken} /> : card.service ? <div className={styles.k2}>{card.service}</div> : null}
       {card.task ? (
         <div className={styles.knext} style={due ? undefined : { color: 'var(--ink-2)' }}>
           <Clock size={12} />
@@ -250,6 +255,7 @@ function Card({ card, now, owner, columns, canPlan, onMove }: { card: PipelineCa
         </div>
       ) : null}
       <div className={styles.k3}>
+        {card.channel && <ChannelTag channel={card.channel} />}
         {owner}
         <b>{card.value ? euro(card.value) : ''}</b>
       </div>

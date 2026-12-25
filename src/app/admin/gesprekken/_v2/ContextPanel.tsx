@@ -9,7 +9,7 @@ import type { Staff } from '@/lib/inbox/queueData';
 import { waLink } from '@/lib/whatsapp';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { sourceLabel } from '../../leads/_components/labels';
-import { Avatar, ChannelTag, cx, Menu, Plate, whenLabel } from './ui';
+import { Avatar, Car, ChannelTag, cx, Menu, Plate, whenLabel } from './ui';
 import styles from './inbox.module.css';
 
 const JOB_STATUS: Record<string, string> = { gepland: 'Gepland', onderweg: 'Onderweg', bezig: 'Bezig', afgerond: 'Afgerond', geannuleerd: 'Geannuleerd' };
@@ -170,7 +170,7 @@ export function ContextPanel({ contact: c, now, me, staff, canPlan, onClose, onA
               </div>
             )}
             <dl style={{ display: 'grid', gap: 6, margin: 0 }}>
-              {lead.car && <div className={styles.f}><dt>{t('Auto')}</dt><dd className={styles.v}>{lead.car}</dd></div>}
+              {lead.car && <div className={styles.f}><dt>{t('Auto')}</dt><dd className={styles.v}><Car brand={lead.brand} label={lead.car} /></dd></div>}
               {lead.kenteken && <div className={styles.f}><dt>{t('Kenteken')}</dt><dd className={styles.v}><Plate value={lead.kenteken} /></dd></div>}
               {lead.service && <div className={styles.f}><dt>{t('Dienst')}</dt><dd className={styles.v}>{lead.service}</dd></div>}
               {lead.postcode && <div className={styles.f}><dt>{t('Postcode')}</dt><dd className={styles.v}>{lead.postcode}</dd></div>}

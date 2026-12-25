@@ -14,6 +14,7 @@ export function samplePipeline(now = Date.now()): { cards: PipelineCard[]; now: 
       id: c.lead.id,
       name: c.lead.name ?? c.name,
       phone: c.phone,
+      brand: c.lead.brand,
       car: c.lead.car,
       kenteken: c.lead.kenteken,
       service: c.lead.service,
@@ -24,6 +25,7 @@ export function samplePipeline(now = Date.now()): { cards: PipelineCard[]; now: 
       hasJob: Boolean(c.job),
       job: c.job ? { id: c.job.id, date: c.job.date, slot: c.job.slot } : null,
       task: c.task ? { description: c.task.description, dueAt: c.task.dueAt } : null,
+      channel: c.lastChannel === 'sms' || c.lastChannel === 'other' ? null : c.lastChannel,
       waitingSince: c.bucket === 'wacht' ? c.waitingSince : null,
       hasConversation: true,
     });

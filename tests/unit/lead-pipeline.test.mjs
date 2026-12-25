@@ -54,3 +54,31 @@ test('amounts: Dutch notation in, euros out, nothing free or malformed', () => {
   assert.equal(parseAmount('-5'), null);
   assert.equal(parseAmount('12,345'), null);
 });
+
+test('a card finds its conversation by lead, phone or e-mail, and knows the channel and the wait', async () => {
+  const { conversationOf } = await import('../../src/lib/leadPipeline.ts');
+  const NOW = Date.parse('2026-12-25T12:00:00Z');
+  const ago = (m) => new Date(NOW - m * 60_000).toISOString();
+  const lead = { id: 'L1', phone_e164: '+31611111111', email: 'Sanne@Example.nl', source: 'hero_wizard' };
+  const thread = (over) => ({ channel: 'whatsapp', phone: null, email: null, lead_id: null, status: 'open', last_message_at: ago(10), last_outbound_at: null, waiting_since: ago(10), ...over });
+  const none = new Set();
+
+  /* No conversation: the channel comes from the lead's source (a website form). */
+  assert.deepEqual(conversationOf(lead, [], none, NOW), { channel: 'form', hasConversation: false, waitingSince: null });
+  assert.equal(conversationOf({ ...lead, source: 'agent' }, [], none, NOW).channel, 'phone');
+  assert.equal(conversationOf({ ...lead, source: 'unknown' }, [], none, NOW).channel, null);
+  /* A call from the same number is a conversation to open. */
+  assert.deepEqual(conversationOf(lead, [], new Set(['+31611111111']), NOW), { channel: 'phone', hasConversation: true, waitingSince: null });
+
+  const byPhone = conversationOf(lead, [thread({ phone: '+31611111111' }), thread({ phone: '+31699999999', waiting_since: ago(500) })], none, NOW);
+  assert.equal(byPhone.channel, 'whatsapp');
+  assert.equal(byPhone.waitingSince, ago(10));
+  assert.equal(conversationOf(lead, [thread({ channel: 'email', email: 'sanne@example.nl' })], none, NOW).channel, 'email');
+  assert.equal(conversationOf(lead, [thread({ channel: 'form', lead_id: 'L1' })], none, NOW).hasConversation, true);
+
+  /* Answered on another channel, closed, or stale: not waiting. */
+  const form = thread({ channel: 'form', lead_id: 'L1', waiting_since: ago(60), last_message_at: ago(60) });
+  assert.equal(conversationOf(lead, [form, thread({ phone: '+31611111111', waiting_since: null, last_outbound_at: ago(20) })], none, NOW).waitingSince, null);
+  assert.equal(conversationOf(lead, [{ ...form, status: 'closed' }], none, NOW).waitingSince, null);
+  assert.equal(conversationOf(lead, [{ ...form, waiting_since: ago(15 * 24 * 60) }], none, NOW).waitingSince, null);
+});

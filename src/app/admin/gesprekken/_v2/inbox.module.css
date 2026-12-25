@@ -180,7 +180,7 @@
 .f{display:flex;gap:10px;font-size:13.5px;align-items:baseline}
 .f dt,.f .k{flex:none;width:74px;color:var(--ink-3)}
 .f .v{min-width:0;overflow-wrap:anywhere}
-.plate{display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;font-family:var(--font-mono);font-weight:600;font-size:12.5px;border:1px solid #1c1a17;vertical-align:middle}
+.plate{flex:none;white-space:nowrap;display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;font-family:var(--font-mono);font-weight:600;font-size:12.5px;border:1px solid #1c1a17;vertical-align:middle}
 .plate i{background:#1d4fa0;width:9px}
 .plate b{background:#f7cf00;color:#111;padding:0 6px;font-weight:600;letter-spacing:.04em}
 .stages{display:grid;grid-template-columns:repeat(var(--steps,5),1fr);gap:3px}
@@ -361,3 +361,18 @@
 .subl{display:flex;align-items:center;gap:6px;min-width:0}
 .subl i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip svg{flex:none}
+
+/* The car: logo, plate, name. The thing the office recognises a customer by. */
+.car{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;color:var(--ink);font-weight:500}
+.car img{flex:none;width:18px;height:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px}
+.car span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3 .car{flex:1}
+.kcard .car{font-size:13px}
+.more{border:1px dashed var(--line);background:transparent;border-radius:9px;padding:7px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.more:hover{background:var(--surface);color:var(--ink)}
+.skel{background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;border-radius:8px}
+@media (prefers-reduced-motion:no-preference){.skel{animation:skel 1.4s linear infinite}}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+/* In the header the car is read in full; the number gives way first. */
+.subl .car{flex:0 1 auto;max-width:62%}
+.subl .cht,.subl .tag{flex:none}

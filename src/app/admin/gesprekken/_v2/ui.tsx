@@ -5,6 +5,7 @@ import { DropdownMenu } from 'radix-ui';
 import { Bot, FileText, Globe, Mail, MessageCircle, MessageSquare, Phone, type LucideIcon } from 'lucide-react';
 import type { Channel } from '@/lib/inbox/queue';
 import { formatWait, waitLevel } from '@/lib/inbox/queue';
+import { getBrandLogo } from '@/lib/brandLogos';
 import styles from './inbox.module.css';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -58,6 +59,20 @@ export function WaitPill({ minutes, label }: { minutes: number; label: string })
     <span className={cx(styles.wait, level !== 'ok' && styles[level])} title={label}>
       <span className={styles.sr}>{label} </span>
       {formatWait(minutes)}
+    </span>
+  );
+}
+
+/** Which car this is about: the maker's logo when we have one, then make, model and year. */
+export function Car({ brand, label, plate }: { brand: string | null; label: string | null; plate?: string | null }) {
+  const logo = getBrandLogo(brand);
+  if (!label && !plate) return null;
+  return (
+    <span className={styles.car}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {logo && <img src={logo} alt="" loading="lazy" />}
+      {plate && <Plate value={plate} />}
+      {label && <span>{label}</span>}
     </span>
   );
 }
