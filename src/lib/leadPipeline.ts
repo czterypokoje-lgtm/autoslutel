@@ -1,0 +1,95 @@
+/*
+ * The lead pipeline: which column a lead stands in, and what moving it means.
+ *
+ * No new status values. The columns are read from what the CRM already
+ * records, so the Google Ads export, the reports and the leads list keep
+ * meaning what they meant:
+ *   Nieuw            leads.status = new
+ *   Gekwalificeerd   leads.status = qualified
+ *   Gebeld / offerte leads.status = contacted
+ *   Ingepland        a job that is not cancelled points at the lead (jobs.lead_id)
+ *   Verkocht         leads.status = sold (needs a real amount, see the PATCH route)
+ *   Verloren         leads.status = rejected
+ * duplicate and spam are not sales work and never appear on the board.
+ *
+ * Pure: no imports, so tests/unit/lead-pipeline.test.mjs loads it directly.
+ */
+
+export type Stage = 'nieuw' | 'gekwalificeerd' | 'offerte' | 'ingepland' | 'verkocht' | 'verloren';
+
+export const STAGES: { id: Stage; label: string }[] = [
+  { id: 'nieuw', label: 'Nieuw' },
+  { id: 'gekwalificeerd', label: 'Gekwalificeerd' },
+  { id: 'offerte', label: 'Gebeld / offerte' },
+  { id: 'ingepland', label: 'Ingepland' },
+  { id: 'verkocht', label: 'Verkocht' },
+  { id: 'verloren', label: 'Verloren' },
+];
+
+export const stageLabel = (stage: Stage) => STAGES.find((s) => s.id === stage)?.label ?? stage;
+
+/** The column for a lead, or null when it does not belong on the board. */
+export function stageOf(status: string | null | undefined, hasLiveJob: boolean): Stage | null {
+  switch (status) {
+    case 'sold':
+      return 'verkocht';
+    case 'rejected':
+      return 'verloren';
+    case 'duplicate':
+    case 'spam':
+      return null;
+  }
+  if (hasLiveJob) return 'ingepland';
+  if (status === 'contacted') return 'offerte';
+  if (status === 'qualified') return 'gekwalificeerd';
+  return 'nieuw';
+}
+
+/** A job counts for "Ingepland" unless it was cancelled. */
+export const isLiveJob = (status: string | null | undefined) => status !== 'geannuleerd';
+
+export type Move =
+  /** Nothing to do. */
+  | { kind: 'none' }
+  /** PATCH /api/admin/leads/[id] with this status. */
+  | { kind: 'status'; status: 'new' | 'qualified' | 'contacted' | 'rejected' }
+  /** Sold needs the amount first; then PATCH status=sold with sale_price. */
+  | { kind: 'sold' }
+  /** Ingepland is not a status: it means planning a job for this lead. */
+  | { kind: 'plan' }
+  /** Not possible; `why` is shown to the user. */
+  | { kind: 'refuse'; why: string };
+
+/**
+ * What dropping a lead on a column has to do.
+ *
+ * `hasLiveJob` is whether the lead already has a job. A planned lead cannot be
+ * dragged back to an earlier column: the job would still exist and the card
+ * would jump straight back. Cancel the job instead.
+ */
+export function moveTo(from: Stage, to: Stage, hasLiveJob: boolean, canPlan: boolean): Move {
+  if (from === to) return { kind: 'none' };
+  if (to === 'verkocht') return { kind: 'sold' };
+  if (to === 'verloren') return { kind: 'status', status: 'rejected' };
+  if (to === 'ingepland') {
+    if (hasLiveJob) return { kind: 'none' };
+    return canPlan ? { kind: 'plan' } : { kind: 'refuse', why: 'Deze installatie plant geen klussen in.' };
+  }
+  if (hasLiveJob) {
+    return { kind: 'refuse', why: 'Deze lead heeft een geplande klus. Annuleer de klus om de lead terug te zetten.' };
+  }
+  if (to === 'nieuw') return { kind: 'status', status: 'new' };
+  if (to === 'gekwalificeerd') return { kind: 'status', status: 'qualified' };
+  return { kind: 'status', status: 'contacted' };
+}
+
+/** "289" / "289,50" / "€ 289" to a positive amount in euros, or null. */
+export function parseAmount(raw: string): number | null {
+  const cleaned = raw.replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return n > 0 && n <= 99_999_999 ? Math.round(n * 100) / 100 : null;
+}
+
+export const euro = (n: number) =>
+  new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
