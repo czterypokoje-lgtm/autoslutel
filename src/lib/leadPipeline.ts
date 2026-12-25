@@ -69,6 +69,8 @@ export type Move =
  */
 export function moveTo(from: Stage, to: Stage, hasLiveJob: boolean, canPlan: boolean): Move {
   if (from === to) return { kind: 'none' };
+  /* A sale has an amount, a date and possibly a conversion already sent to Google Ads: it is not undone by a slip of the mouse. */
+  if (from === 'verkocht') return { kind: 'refuse', why: 'Een verkochte lead blijft verkocht. Was dit een vergissing, wijzig de status dan in de leadlijst.' };
   if (to === 'verkocht') return { kind: 'sold' };
   if (to === 'verloren') return { kind: 'status', status: 'rejected' };
   if (to === 'ingepland') {
@@ -107,6 +109,8 @@ export interface ThreadLite {
   status: 'open' | 'closed';
   last_message_at: string;
   last_outbound_at: string | null;
+  /** Our last reply that went out (0161); absent on a database that only has 0160. */
+  answered_at?: string | null;
   waiting_since: string | null;
 }
 
@@ -135,7 +139,11 @@ export function conversationOf(lead: LeadLite, threads: ThreadLite[], callPhones
   const mine = threads.filter((t) => t.lead_id === lead.id || (lead.phone_e164 !== null && t.phone === lead.phone_e164) || (mail !== null && t.email?.trim().toLowerCase() === mail));
   const called = lead.phone_e164 !== null && callPhones.has(lead.phone_e164);
   const newest = [...mine].sort((a, b) => Date.parse(b.last_message_at) - Date.parse(a.last_message_at))[0];
-  const ourLast = Math.max(Number.NEGATIVE_INFINITY, ...mine.map((t) => (t.last_outbound_at ? Date.parse(t.last_outbound_at) : Number.NEGATIVE_INFINITY)));
+  const ourLast = Math.max(Number.NEGATIVE_INFINITY, ...mine.map((t) => {
+    /* last_outbound_at is also set by a send that failed; answered_at is not. */
+    const at = t.answered_at !== undefined ? t.answered_at : t.last_outbound_at;
+    return at ? Date.parse(at) : Number.NEGATIVE_INFINITY;
+  }));
   const waits = mine
     .filter((t) => t.status === 'open' && t.waiting_since)
     .map((t) => Date.parse(t.waiting_since!))

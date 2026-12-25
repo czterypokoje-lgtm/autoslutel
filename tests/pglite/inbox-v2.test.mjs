@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshDb } from './harness.mjs';
 
-const MIGRATION = ['0160_inbox_v2.sql'];
+const MIGRATION = ['0160_inbox_v2.sql', '0161_inbox_queue_waiting.sql'];
 const at = (minutesAgo) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
 
 async function thread(db, over = {}) {
@@ -77,8 +77,18 @@ test('inbox_queue: last message, draft and waiting-since per thread', async () =
     assert.ok(by[fresh].waiting_since);
     assert.equal(by[fresh].channel, 'form');
 
-    assert.equal((await db.rpc('inbox_queue', { p_limit: 2 })).length, 2);
-    assert.equal((await db.rpc('inbox_queue', { p_limit: 0 })).length, 1, 'the limit is clamped to at least one');
+    /* 0161: when our last reply went out; a failed send is none. */
+    assert.ok(Math.abs(new Date(by[waiting].answered_at) - new Date(at(60))) < 2000);
+    assert.equal(by[failed].answered_at, null);
+    assert.ok(by[answered].answered_at);
+
+    /* 0161: the limit cuts the newest threads, but a customer who is still waiting is never cut. */
+    await db.sql(`update public.inbox_threads set last_inbound_at = $2 where id = $1`, [waiting, at(5)]);
+    await db.sql(`update public.inbox_threads set last_inbound_at = $2, last_outbound_at = $3 where id = $1`, [answered, at(20), at(10)]);
+    await db.sql(`update public.inbox_threads set last_inbound_at = $2, last_outbound_at = $3 where id = $1`, [failed, at(40), at(15)]);
+    await db.sql(`update public.inbox_threads set last_inbound_at = $2 where id = $1`, [fresh, at(2)]);
+    const cut = await db.rpc('inbox_queue', { p_limit: 1 });
+    assert.deepEqual(cut.map((r) => r.id).sort(), [fresh, waiting].sort(), 'newest thread plus the open threads the customer wrote on last');
   } finally {
     await db.close();
   }
@@ -118,7 +128,8 @@ test('constraints: a contact key has a known shape, a note has a body', async ()
     await db.sql(`insert into public.inbox_contact_state (contact_key) values ('e:a@example.nl'), ('t:6f1c1a52-0000-4000-8000-000000000000'), ('c:6f1c1a52-0000-4000-8000-000000000001')`);
     /* Applying the migration twice is harmless. */
     const { readFileSync } = await import('node:fs');
-    await db.pg.exec(`reset role;` + readFileSync(new URL('../../supabase/migrations/0160_inbox_v2.sql', import.meta.url), 'utf8'));
+    await db.pg.exec(`reset role;` + readFileSync(new URL('../../supabase/migrations/0160_inbox_v2.sql', import.meta.url), 'utf8').replace(/create or replace function public\.inbox_queue[\s\S]*$/, ''));
+    await db.pg.exec(readFileSync(new URL('../../supabase/migrations/0161_inbox_queue_waiting.sql', import.meta.url), 'utf8'));
     assert.equal((await db.sql(`select count(*)::int as n from public.inbox_contact_state`))[0].n, 3);
   } finally {
     await db.close();

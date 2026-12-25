@@ -38,6 +38,9 @@ test('moving a card: a status change, an amount, a job to plan, or a refusal', (
   assert.equal(moveTo('offerte', 'ingepland', false, false).kind, 'refuse');
   /* A planned lead cannot go back: its job would pull it straight into Ingepland again. */
   assert.equal(moveTo('ingepland', 'offerte', true, true).kind, 'refuse');
+  /* A sale is not undone by dragging the card. */
+  assert.equal(moveTo('verkocht', 'nieuw', false, true).kind, 'refuse');
+  assert.equal(moveTo('verkocht', 'verloren', true, true).kind, 'refuse');
   /* A lost lead can be picked up again. */
   assert.deepEqual(moveTo('verloren', 'offerte', false, true), { kind: 'status', status: 'contacted' });
 });

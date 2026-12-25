@@ -38,6 +38,12 @@ export interface ThreadRow {
   last_status: string | null;
   waiting_since: string | null;
   draft_body: string | null;
+  /**
+   * When our last reply actually went out (sent, delivered or read), from
+   * migration 0161. last_outbound_at is also set by a send that failed, which
+   * is not an answer. Absent on a database that only has 0160.
+   */
+  answered_at?: string | null;
 }
 
 /** An agent_conversations row; `phone` already normalised to E.164 by the loader. */
@@ -197,6 +203,8 @@ const ms = (iso: string | null | undefined): number => {
   return Number.isNaN(n) ? Number.NEGATIVE_INFINITY : n;
 };
 const iso = (n: number) => new Date(n).toISOString();
+/** Our last real answer on a thread; falls back to last_outbound_at before migration 0161. */
+const answered = (t: ThreadRow) => ms(t.answered_at !== undefined ? t.answered_at : t.last_outbound_at);
 
 const CALL_CHANNELS: Record<string, Channel> = { phone: 'phone', whatsapp: 'wabot', webchat: 'webchat', sms: 'sms' };
 /** The channel of an assistant conversation, as the list names it. */
@@ -326,7 +334,7 @@ export function buildQueue(input: QueueInput): Contact[] {
     const task = lead ? taskByLead.get(lead.id) ?? null : null;
 
     const doneAt = ms(state?.done_at);
-    const ourLast = Math.max(Number.NEGATIVE_INFINITY, ...ts.map((t) => ms(t.last_outbound_at)));
+    const ourLast = Math.max(Number.NEGATIVE_INFINITY, ...ts.map(answered));
     const customerLast = Math.max(
       Number.NEGATIVE_INFINITY,
       ...ts.map((t) => ms(t.last_inbound_at)),
@@ -341,7 +349,7 @@ export function buildQueue(input: QueueInput): Contact[] {
       const at = ms(t.waiting_since);
       if (at <= doneAt) continue;
       /* Answered on another channel: a form we replied to over WhatsApp is not still waiting. */
-      const elsewhere = Math.max(Number.NEGATIVE_INFINITY, ...ts.filter((o) => o.id !== t.id).map((o) => ms(o.last_outbound_at)));
+      const elsewhere = Math.max(Number.NEGATIVE_INFINITY, ...ts.filter((o) => o.id !== t.id).map(answered));
       if (elsewhere > at) continue;
       if (now - at > MESSAGE_STALE_DAYS * DAY) {
         expired = true;

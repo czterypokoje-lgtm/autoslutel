@@ -179,7 +179,9 @@ deployment `CRM_INBOX=v2` krijgt (build-time, dus opnieuw deployen). Zonder die 
 
 Aanzetten, in deze volgorde:
 
-1. Voer `supabase/migrations/0160_inbox_v2.sql` uit. Alleen nieuwe objecten
+1. Voer `supabase/migrations/0160_inbox_v2.sql` uit en daarna `0161_inbox_queue_waiting.sql`
+   (0161 vervangt alleen de functie `inbox_queue`; het scherm werkt ook zonder, maar kan dan bij
+   veel verkeer de langst wachtende klant missen en telt een mislukte verzending als antwoord). Alleen nieuwe objecten
    (`inbox_contact_state`, `inbox_notes`, functie `inbox_queue`); 0105 verandert niet, dus een
    deployment zonder de variabele kan dezelfde database blijven gebruiken.
 2. Zet `CRM_INBOX=v2` op de deployment en deploy opnieuw.

@@ -306,7 +306,9 @@ function Row({ contact: c, selected, now, owner, onSelect, onSwipe }: { contact:
           drag.current = null;
           e.currentTarget.classList.remove(styles.drag);
           if (!d?.active) return;
+          /* Swallow the click a mouse-like pointer sends after the drag; a touch sends none, so the flag must not outlive this moment. */
           swiped.current = true;
+          window.setTimeout(() => { swiped.current = false; }, 0);
           move(0);
           if (d.dx <= -SWIPE_AT) onSwipe(c, 'done');
           else if (d.dx >= SWIPE_AT) onSwipe(c, 'snooze');

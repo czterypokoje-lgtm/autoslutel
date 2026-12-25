@@ -15,6 +15,8 @@ import styles from './inbox.module.css';
 
 const POLL_MS = 20_000;
 const TICK_MS = 30_000;
+/** MAX_IDS of /api/admin/inbox/timeline. */
+const TIMELINE_IDS = 40;
 /** Where a customer is looked for first when the screen opens on one (a link from the pipeline). */
 const FIND_ORDER: View[] = ['wacht', 'klant', 'snooze', 'klaar', 'systeem'];
 
@@ -157,8 +159,9 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
     if (!active || isDemo) return;
     let alive = true;
     const params = new URLSearchParams();
-    if (active.threads.length) params.set('threads', active.threads.map((x) => x.id).join(','));
-    if (active.callIds.length) params.set('calls', active.callIds.join(','));
+    /* Both lists are newest first; the route takes at most 40 of each, and a timeline older than that is history. */
+    if (active.threads.length) params.set('threads', active.threads.slice(0, TIMELINE_IDS).map((x) => x.id).join(','));
+    if (active.callIds.length) params.set('calls', active.callIds.slice(0, TIMELINE_IDS).join(','));
     for (const k of active.keys) params.append('key', k);
     if (active.lead) params.set('lead', active.lead.id);
     void getJson<{ items: TimelineItem[] }>(`/api/admin/inbox/timeline?${params}`).then((result) => {
@@ -206,7 +209,8 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
   );
 
   const select = useCallback(
-    (key: string) => {
+    /* `byHand` is a click or a key: only then is the conversation marked read. One the screen opened by itself was not necessarily seen. */
+    (key: string, byHand = true) => {
       setSelected(key);
       setPane('thread');
       setPanelOpen(false);
@@ -214,7 +218,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
       setTimelineError(null);
       const c = contacts.find((x) => x.key === key);
       const unread = c?.threads.filter((x) => x.unread > 0) ?? [];
-      if (!c || !unread.length) return;
+      if (!c || !unread.length || !byHand) return;
       patch(key, (x) => ({ ...x, unread: 0, threads: x.threads.map((th) => ({ ...th, unread: 0 })) }));
       if (!isDemo) for (const th of unread) void threadAction(th.id, 'read');
     },
@@ -224,7 +228,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
   /* On a wide screen something is always open; a phone starts on the list. */
   useEffect(() => {
     if (selected || !visible.length || !root.current || root.current.clientWidth <= 720) return;
-    select(visible[0].key);
+    select(visible[0].key, false);
   }, [selected, visible, select]);
 
   /** After handling one, the next in the list: the queue is worked top to bottom. */
@@ -235,7 +239,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
       if (root.current && root.current.clientWidth <= 720) {
         setPane('list');
         setSelected(null);
-      } else if (next) select(next.key);
+      } else if (next) select(next.key, false);
     },
     [visible, select]
   );

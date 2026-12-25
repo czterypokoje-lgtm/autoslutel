@@ -234,3 +234,16 @@ test('chatbot conversations keep their own channel and are found under Alle gesp
   const [shop] = queue({ threads: [thread({ channel: 'email', phone: null, email: 'billing@shopify.com' })] });
   assert.equal(inView(shop, 'alles', ME), false);
 });
+
+test('a reply that failed to send does not answer a message on another channel (0161 answered_at)', () => {
+  const form = thread({ channel: 'form', email: 'a@example.nl', waiting_since: ago(60), last_message_at: ago(60), last_inbound_at: ago(60), answered_at: null });
+  const failed = thread({ waiting_since: null, last_inbound_at: null, last_outbound_at: ago(20), last_message_at: ago(20), last_direction: 'out', last_status: 'failed', answered_at: null });
+  const [c] = queue({ threads: [form, failed] });
+  assert.equal(c.bucket, 'wacht');
+  assert.equal(waitMinutes(c, NOW), 60);
+  /* The same send, arrived: answered. */
+  assert.equal(queue({ threads: [form, { ...failed, last_status: 'sent', answered_at: ago(20) }] })[0].bucket, 'klant');
+  /* A failed send after an unfinished call leaves the call waiting too. */
+  const [called] = queue({ calls: [call({ phone: '+31611111111' })], threads: [{ ...failed, phone: '+31611111111' }] });
+  assert.equal(called.bucket, 'wacht');
+});
