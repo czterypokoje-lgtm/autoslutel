@@ -83,7 +83,7 @@ export function Thread(props: Props) {
         <Menu
           label={t('Toewijzen')}
           trigger={
-            <button type="button" className={cx(styles.tbtn, styles.hidep)}>
+            <button type="button" className={cx(styles.tbtn, styles.hidep)} aria-label={`${t('Toewijzen')}: ${owner ?? t('niemand')}`}>
               <UserRound size={15} />
               <span className={styles.lbl}>{owner ?? t('Toewijzen')}</span>
             </button>
@@ -95,7 +95,7 @@ export function Thread(props: Props) {
             { label: t('Niemand'), onSelect: () => props.onAssign(c, null), disabled: !c.assignedTo },
           ]}
         />
-        {c.bucket !== 'klaar' && (
+        {(c.bucket !== 'klaar' || c.review) && (
           <Menu
             label={t('Snooze')}
             trigger={
@@ -107,13 +107,13 @@ export function Thread(props: Props) {
             items={[...snoozeItems(t, now, (until) => props.onSnooze(c, until)), ...(c.snoozedUntil ? ['sep' as const, { label: t('Snooze opheffen'), onSelect: () => props.onUnsnooze(c) }] : [])]}
           />
         )}
-        {c.bucket === 'klaar' ? (
-          <button type="button" className={styles.tbtn} onClick={() => props.onReopen(c)}>
+        {c.bucket === 'klaar' && !c.review ? (
+          <button type="button" className={styles.tbtn} aria-label={t('Heropenen')} title={t('Heropenen')} onClick={() => props.onReopen(c)}>
             <RotateCcw size={15} />
             <span className={styles.lbl}>{t('Heropenen')}</span>
           </button>
         ) : (
-          <button type="button" className={cx(styles.tbtn, styles.pri)} onClick={() => props.onDone(c)}>
+          <button type="button" className={cx(styles.tbtn, styles.pri)} aria-label={t('Afhandelen')} title={`${t('Afhandelen')} (E)`} onClick={() => props.onDone(c)}>
             <Check size={15} />
             <span className={styles.lbl}>{t('Afhandelen')}</span>
           </button>
@@ -134,6 +134,12 @@ export function Thread(props: Props) {
         <div className={cx(styles.banner, styles.warn)}>
           <AlarmClock size={15} />
           {t('Herinnering: de klant heeft niet meer gereageerd. Volg op of handel af.')}
+        </div>
+      )}
+      {c.review && (
+        <div className={cx(styles.banner, styles.ai)}>
+          <Bot size={15} />
+          {t('De assistent heeft dit gesprek zelf afgerond. Kijk het na en handel het af, of pak het op als er nog iets moet gebeuren.')}
         </div>
       )}
       {c.expired && (

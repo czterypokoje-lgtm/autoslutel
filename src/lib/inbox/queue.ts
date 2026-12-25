@@ -15,7 +15,7 @@
 export type Channel = 'whatsapp' | 'email' | 'form' | 'phone' | 'webchat' | 'wabot' | 'sms' | 'other';
 export type Bucket = 'wacht' | 'klant' | 'snooze' | 'klaar';
 export type Kind = 'leads' | 'webshop' | 'overig' | 'systeem';
-export type View = 'wacht' | 'mijn' | 'vrij' | 'klant' | 'snooze' | 'klaar' | 'alles' | 'systeem';
+export type View = 'wacht' | 'mijn' | 'vrij' | 'klant' | 'snooze' | 'klaar' | 'nakijken' | 'alles' | 'systeem';
 
 /** One row of public.inbox_queue() (migration 0160). */
 export interface ThreadRow {
@@ -133,6 +133,11 @@ export interface Contact {
   reason: 'bericht' | 'gesprek' | 'herinnering' | null;
   /** In "Afgehandeld" only because nobody answered for too long, not because someone handled it. */
   expired: boolean;
+  /**
+   * The assistant finished a conversation with this customer by itself and nobody has looked at it yet.
+   * Not urgent, so not in "Wacht op ons", but nothing the assistant says goes unseen.
+   */
+  review: boolean;
   snoozedUntil: string | null;
   assignedTo: string | null;
   unread: number;
@@ -382,6 +387,12 @@ export function buildQueue(input: QueueInput): Contact[] {
     } else {
       bucket = 'klaar';
     }
+    const review =
+      bucket === 'klaar' &&
+      cs.some((c) => {
+        const at = ms(c.created_at);
+        return c.outcome === 'success' && at > doneAt && at > ourLast && now - at <= CALL_STALE_DAYS * DAY;
+      });
 
     const newestThread = ts[0];
     const newestCall = cs[0];
@@ -413,6 +424,7 @@ export function buildQueue(input: QueueInput): Contact[] {
       waitingSince,
       reason,
       expired: bucket === 'klaar' && expired,
+      review,
       snoozedUntil: snoozed ? state!.snoozed_until : null,
       assignedTo: state?.assigned_to ?? null,
       unread: ts.reduce((n, t) => n + (t.unread || 0), 0),
@@ -483,7 +495,9 @@ export function inView(c: Contact, view: View, me: string): boolean {
     case 'snooze':
       return c.bucket === 'snooze';
     case 'klaar':
-      return c.bucket === 'klaar';
+      return c.bucket === 'klaar' && !c.review;
+    case 'nakijken':
+      return c.review;
     /* Everything with a customer, handled or not: where a chatbot conversation the assistant finished is found. */
     case 'alles':
       return true;

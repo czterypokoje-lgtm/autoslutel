@@ -217,7 +217,15 @@ test('chatbot conversations keep their own channel and are found under Alle gesp
   assert.equal(web.bucket, 'klaar');
   assert.equal(inView(web, 'wacht', ME), false);
   assert.ok(inView(web, 'alles', ME));
-  assert.ok(inView(web, 'klaar', ME));
+  /* ...and it waits to be looked at once, in its own view, until someone handles it. */
+  assert.equal(web.review, true);
+  assert.ok(inView(web, 'nakijken', ME));
+  assert.equal(inView(web, 'klaar', ME), false);
+  const [seen] = queue({ calls: [call({ channel: 'webchat', phone: null, outcome: 'success', id: 'web2' })], states: [state({ contact_key: 'c:web2', done_at: ago(1) })] });
+  assert.equal(seen.review, false);
+  assert.ok(inView(seen, 'klaar', ME));
+  const [old] = queue({ calls: [call({ outcome: 'success', created_at: ago(4 * 24 * 60) })] });
+  assert.equal(old.review, false, 'after three days it is history, not a task');
 
   const [bot] = queue({ calls: [call({ channel: 'whatsapp', outcome: 'unknown' })] });
   assert.equal(bot.lastChannel, 'wabot', 'the WhatsApp chatbot is not the WhatsApp inbox');

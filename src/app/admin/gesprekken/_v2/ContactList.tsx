@@ -13,6 +13,7 @@ import styles from './inbox.module.css';
 
 export const VIEWS: { id: View; label: string; Icon: LucideIcon; empty: [string, string] }[] = [
   { id: 'wacht', label: 'Wacht op ons', Icon: InboxIcon, empty: ['Niemand wacht op antwoord', 'Nieuwe berichten en gemiste gesprekken verschijnen hier, de langst wachtende bovenaan.'] },
+  { id: 'nakijken', label: 'Assistent nakijken', Icon: Bot, empty: ['Niets na te kijken', 'Gesprekken die de assistent zelf afrondde, per telefoon of chatbot, staan hier tot iemand ze heeft bekeken.'] },
   { id: 'mijn', label: 'Van mij', Icon: User, empty: ['Niets op jouw naam', 'Wijs een gesprek aan jezelf toe om het hier te volgen.'] },
   { id: 'vrij', label: 'Niet toegewezen', Icon: UserRoundX, empty: ['Alles heeft een eigenaar', 'Wachtende gesprekken zonder eigenaar verschijnen hier.'] },
   { id: 'klant', label: 'Wacht op klant', Icon: Clock, empty: ['Geen openstaande antwoorden', 'Gesprekken waarin wij als laatste schreven staan hier.'] },
@@ -76,18 +77,58 @@ export function TabBar({ active, waiting, canPlan }: { active: 'gesprekken' | 'p
   );
 }
 
-export function Rail({ view, counts, onView }: { view: View; counts: Record<View, number>; onView: (v: View) => void }) {
+export interface ChannelTotal {
+  id: Channel;
+  /** Customers with a conversation on this channel. */
+  total: number;
+  /** Of those, how many wait on us or wait to be looked at. */
+  open: number;
+}
+
+interface RailProps {
+  view: View;
+  counts: Record<View, number>;
+  onView: (v: View) => void;
+  channels: ChannelTotal[];
+  /** The channel "Alle gesprekken" is narrowed to, if any. */
+  channel: Channel | 'alle';
+  onChannel: (c: Channel) => void;
+}
+
+export function Rail({ view, counts, onView, channels, channel, onChannel }: RailProps) {
   const { t } = usePreviewLanguage();
+  const main = VIEWS.filter((v) => v.id !== 'systeem');
+  const system = VIEWS.find((v) => v.id === 'systeem')!;
   return (
     <nav className={styles.rail} aria-label={t('Weergaven')}>
       <ScreenSwitch active="gesprekken" />
-      {VIEWS.map((v) => (
-        <button key={v.id} type="button" className={styles.nav} aria-current={view === v.id ? 'true' : undefined} onClick={() => onView(v.id)} style={v.id === 'systeem' ? { marginTop: 'auto' } : undefined}>
+      {main.map((v) => (
+        <button key={v.id} type="button" className={styles.nav} aria-current={view === v.id && (v.id !== 'alles' || channel === 'alle') ? 'true' : undefined} onClick={() => onView(v.id)}>
           <v.Icon size={16} />
           {t(v.label)}
           {counts[v.id] > 0 && <span className={cx(styles.n, v.id === 'wacht' && styles.hot)}>{counts[v.id]}</span>}
         </button>
       ))}
+      {/* Every channel the office is reached on, with everything said on it: nothing lives only in "handled". */}
+      {channels.length > 0 && <div className={styles.railh}>{t('Kanalen')}</div>}
+      {channels.map((ch) => {
+        const info = CHANNELS[ch.id];
+        return (
+          <button key={ch.id} type="button" className={styles.nav} aria-current={view === 'alles' && channel === ch.id ? 'true' : undefined} onClick={() => onChannel(ch.id)} title={`${ch.total} ${t('gesprekken')}, ${ch.open} ${t('open')}`}>
+            <info.Icon size={16} />
+            {info.label}
+            <span className={styles.n}>
+              {ch.open > 0 && <b className={styles.nopen}>{ch.open}</b>}
+              {ch.total}
+            </span>
+          </button>
+        );
+      })}
+      <button type="button" className={styles.nav} aria-current={view === system.id ? 'true' : undefined} onClick={() => onView(system.id)} style={{ marginTop: 'auto' }}>
+        <system.Icon size={16} />
+        {t(system.label)}
+        {counts[system.id] > 0 && <span className={styles.n}>{counts[system.id]}</span>}
+      </button>
     </nav>
   );
 }
@@ -209,7 +250,7 @@ function Row({ contact: c, selected, now, owner, onSelect, onSwipe }: { contact:
   const swiped = useRef(false);
   const waited = waitMinutes(c, now);
   const stage = c.lead ? stageOf(c.lead.status, Boolean(c.job)) : null;
-  const open = c.bucket !== 'klaar';
+  const open = c.bucket !== 'klaar' || c.review;
 
   /* Swipe on touch only: left handles the conversation, right parks it until tomorrow. A mouse keeps its text selection and hover. */
   const move = (dx: number) => {
@@ -301,6 +342,7 @@ function Row({ contact: c, selected, now, owner, onSelect, onSwipe }: { contact:
             {c.reason === 'herinnering' && <span className={cx(styles.tag, styles.crit)}><AlarmClock size={11} /> {t('Herinnering')}</span>}
             {c.hasDraft && <span className={cx(styles.tag, styles.ai)} title={t('Concept van de assistent klaar')}><Bot size={11} />{c.lead?.car ? <span className={styles.sr}>{t('Concept')}</span> : ` ${t('Concept')}`}</span>}
             {c.snoozedUntil && <span className={styles.tag}>{t('tot')} {whenLabel(c.snoozedUntil, now)}</span>}
+            {c.review && <span className={cx(styles.tag, styles.ai)}>{t('Nakijken')}</span>}
             {c.expired && <span className={cx(styles.tag, styles.crit)}>{t('Niet beantwoord')}</span>}
             {c.job ? <span className={cx(styles.tag, styles.ok)}><CheckCheck size={11} /> {t('Klus')}</span> : stage && stage !== 'nieuw' && !c.lead?.car ? <span className={styles.tag}>{t(stageLabel(stage))}</span> : null}
             {owner && <span className={styles.own}>{owner}</span>}

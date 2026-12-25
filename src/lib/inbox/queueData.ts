@@ -13,8 +13,8 @@ import { buildQueue, type CallRow, type Contact, type JobRow, type LeadRow, type
  * exception is the staff list, for the reason given at listOfficeStaff.
  */
 
-const THREAD_LIMIT = 200;
-const CALL_LIMIT = 150;
+const THREAD_LIMIT = 300;
+const CALL_LIMIT = 300;
 
 export interface QueuePayload {
   contacts: Contact[];

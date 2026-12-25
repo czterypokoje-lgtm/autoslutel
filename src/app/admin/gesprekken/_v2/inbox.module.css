@@ -376,3 +376,5 @@
 /* In the header the car is read in full; the number gives way first. */
 .subl .car{flex:0 1 auto;max-width:62%}
 .subl .cht,.subl .tag{flex:none}
+.nav .n{display:inline-flex;align-items:center;gap:6px}
+.nopen{font-weight:700;color:var(--accent)}

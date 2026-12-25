@@ -7,7 +7,7 @@ import type { QueuePayload, Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { contactAction, getJson, patchLead, threadAction } from './api';
 import type { AiMode, Draft } from './Composer';
-import { ContactList, Rail, VIEWS, type KindFilter } from './ContactList';
+import { ContactList, Rail, VIEWS, type ChannelTotal, type KindFilter } from './ContactList';
 import { ContextPanel } from './ContextPanel';
 import { Thread } from './Thread';
 import { cx, whenLabel } from './ui';
@@ -126,6 +126,21 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
     return sortView(list, view);
   }, [contacts, view, kind, channel, query, me.id]);
 
+  /* The menu's channel list: every channel with customers on it, and how many of those still need someone. */
+  const channelTotals = useMemo(() => {
+    const tally = new Map<Channel, ChannelTotal>();
+    for (const c of contacts) {
+      if (c.kind === 'systeem') continue;
+      for (const ch of c.channels) {
+        const row = tally.get(ch) ?? { id: ch, total: 0, open: 0 };
+        row.total += 1;
+        if (c.bucket === 'wacht' || c.review) row.open += 1;
+        tally.set(ch, row);
+      }
+    }
+    return [...tally.values()].sort((a, b) => b.total - a.total);
+  }, [contacts]);
+
   /* The channel chips: which channels occur in this view, most used first. */
   const channelCounts = useMemo(() => {
     const tally = new Map<Channel, number>();
@@ -237,11 +252,11 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
   );
   const done = useCallback(
     (c: Contact) => {
-      if (c.bucket === 'klaar') return;
+      if (c.bucket === 'klaar' && !c.review) return;
       advance(c.key);
       const open = c.threads.filter((th) => th.status === 'open').map((th) => th.id);
       void writeOrSay(
-        () => patch(c.key, (x) => ({ ...x, bucket: 'klaar', waitingSince: null, reason: null, snoozedUntil: null, unread: 0, threads: x.threads.map((th) => ({ ...th, status: 'closed', unread: 0 })) })),
+        () => patch(c.key, (x) => ({ ...x, bucket: 'klaar', review: false, waitingSince: null, reason: null, snoozedUntil: null, unread: 0, threads: x.threads.map((th) => ({ ...th, status: 'closed', unread: 0 })) })),
         () => contactAction(c.key, 'done', { threadIds: open })
       ).then((ok) => {
         if (ok) say(`${c.name}: ${t('afgehandeld')}`, () => void writeOrSay(() => patch(c.key, () => c), () => contactAction(c.key, 'reopen', { threadIds: open })));
@@ -343,6 +358,15 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
     setPane('list');
     setSelected(null);
   };
+  /* A channel in the menu: everything ever said on it, handled or not. */
+  const openChannel = (ch: Channel) => {
+    setView('alles');
+    setQuery('');
+    setKind('alle');
+    setChannel(ch);
+    setPane('list');
+    setSelected(null);
+  };
 
   const togglePanel = () => {
     if (root.current && root.current.clientWidth <= 1000) setPanelOpen((o) => !o);
@@ -386,7 +410,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
       <h1 className={styles.sr}>{t('Gesprekken')}</h1>
       {offline && <div className={styles.offline} role="status">{t('Geen verbinding. De lijst kan verouderd zijn.')}</div>}
       <div className={styles.grid} style={{ height: '100%' }}>
-        <Rail view={view} counts={counts} onView={changeView} />
+        <Rail view={view} counts={counts} onView={changeView} channels={channelTotals} channel={channel} onChannel={openChannel} />
         <ContactList
           view={view}
           counts={counts}
