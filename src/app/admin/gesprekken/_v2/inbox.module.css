@@ -39,15 +39,15 @@
 .notice b{display:block;margin-bottom:4px}
 .notice code{font-size:12.5px;background:var(--surface-2);border-radius:4px;padding:1px 5px}
 /* ───────── prototype ───────── */
-.grid{display:grid;height:100%;grid-template-columns:184px 310px minmax(0,1fr) 280px}
+.grid{display:grid;height:100%;grid-template-columns:204px 320px minmax(0,1fr) 300px}
 .grid>*{min-width:0;min-height:0}
-.app[data-ctxw="0"] .grid{grid-template-columns:184px 310px minmax(0,1fr)}
+.app[data-ctxw="0"] .grid{grid-template-columns:204px 320px minmax(0,1fr)}
 .app[data-ctxw="0"] .ctx{display:none}
 
 .rail{background:var(--surface-2);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 .railt{font-weight:650;font-size:15px;padding:2px 8px 10px}
 .railh{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;padding:14px 8px 4px}
-.nav{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:8px;padding:7px 8px;text-align:left;color:var(--ink-2);font-weight:500}
+.nav{white-space:nowrap;display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:8px;padding:7px 8px;text-align:left;color:var(--ink-2);font-weight:500}
 .nav:hover{background:var(--line)}
 .nav[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .nav .n{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-3)}
@@ -341,3 +341,23 @@
 .draft p{max-height:8.5em;overflow-y:auto}
 .kplan{display:flex;align-items:center;justify-content:center;gap:5px;height:28px;border:1px solid var(--line);background:var(--surface);border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-2);margin-top:2px}
 .kplan:hover{background:var(--surface-2);color:var(--ink)}
+
+/*
+ * Full bleed: these two screens are tools, not pages. Whatever shell wraps
+ * them gives up its padding and its maximum width, and the screen runs from
+ * the menu to the window edge and down to the bottom.
+ */
+/* :has() twice on purpose: the Studio shell sets its phone padding with two classes, and this has to outrank it. */
+:global(main):has(> .app):has(> .app){max-width:none;padding:0;gap:0}
+:global(main):has(> .app) > .app{border-radius:0;border-width:0}
+:global(main):has(> .app) > .demo{border-radius:0}
+
+/* Where a conversation came from, readable without knowing the colours. */
+.cht{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.cht-wa{color:var(--wa);background:color-mix(in srgb,var(--wa) 13%,var(--surface))}
+.cht-mail{color:var(--mail);background:color-mix(in srgb,var(--mail) 13%,var(--surface))}
+.cht-tel{color:var(--tel);background:color-mix(in srgb,var(--tel) 13%,var(--surface))}
+.cht-form{color:var(--form);background:color-mix(in srgb,var(--form) 15%,var(--surface))}
+.subl{display:flex;align-items:center;gap:6px;min-width:0}
+.subl i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip svg{flex:none}

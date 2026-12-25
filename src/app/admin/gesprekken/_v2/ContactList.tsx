@@ -3,12 +3,12 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { AlarmClock, Bot, CalendarDays, Check, CheckCheck, Clock, Columns3, Inbox as InboxIcon, MessagesSquare, Search, Server, SlidersHorizontal, User, UserRoundX, Users, type LucideIcon } from 'lucide-react';
-import type { Contact, Kind, View } from '@/lib/inbox/queue';
+import type { Channel, Contact, Kind, View } from '@/lib/inbox/queue';
 import { waitMinutes } from '@/lib/inbox/queue';
 import { stageLabel, stageOf } from '@/lib/leadPipeline';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import type { Staff } from '@/lib/inbox/queueData';
-import { Avatar, cx, Menu, shortWhen, WaitPill, whenLabel } from './ui';
+import { Avatar, ChannelTag, CHANNELS, cx, Menu, shortWhen, WaitPill, whenLabel } from './ui';
 import styles from './inbox.module.css';
 
 export const VIEWS: { id: View; label: string; Icon: LucideIcon; empty: [string, string] }[] = [
@@ -101,10 +101,14 @@ interface ListProps {
   staff: Staff[];
   query: string;
   kind: KindFilter;
+  channel: Channel | 'alle';
+  /** Channels that occur in this view, with how many customers each. */
+  channelCounts: [Channel, number][];
   canPlan: boolean;
   onView: (v: View) => void;
   onQuery: (q: string) => void;
   onKind: (k: KindFilter) => void;
+  onChannel: (c: Channel | 'alle') => void;
   onSelect: (key: string) => void;
   onSwipe: (c: Contact, direction: 'done' | 'snooze') => void;
 }
@@ -146,15 +150,32 @@ export function ContactList(props: ListProps) {
         <span className={styles.sr}>{t('Zoek in deze weergave')}</span>
         <input type="search" value={props.query} placeholder={t('Zoek op naam, nummer of kenteken')} onChange={(e) => props.onQuery(e.target.value)} />
       </label>
-      {view !== 'systeem' && (
-        <div className={styles.fchips} role="group" aria-label={t('Soort gesprek')}>
-          {KINDS.map((k) => (
-            <button key={k.id} type="button" className={styles.chip} aria-pressed={props.kind === k.id} onClick={() => props.onKind(k.id)}>
-              {t(k.label)}
+      <div className={styles.fchips} role="group" aria-label={t('Kanaal')}>
+        <button type="button" className={styles.chip} aria-pressed={props.channel === 'alle'} onClick={() => props.onChannel('alle')}>
+          {t('Alle kanalen')}
+        </button>
+        {props.channelCounts.map(([id, n]) => {
+          const ch = CHANNELS[id];
+          return (
+            <button key={id} type="button" className={styles.chip} aria-pressed={props.channel === id} onClick={() => props.onChannel(props.channel === id ? 'alle' : id)}>
+              <ch.Icon size={12} />
+              {ch.label}
+              <span className={styles.n}>{n}</span>
             </button>
-          ))}
-        </div>
-      )}
+          );
+        })}
+        {view !== 'systeem' && (
+          <Menu
+            label={t('Soort gesprek')}
+            trigger={
+              <button type="button" className={styles.chip} aria-pressed={props.kind !== 'alle'}>
+                {t('Soort')}: {t(KINDS.find((k) => k.id === props.kind)!.label)}
+              </button>
+            }
+            items={KINDS.map((k) => ({ label: `${props.kind === k.id ? '● ' : ''}${t(k.label)}`, onSelect: () => props.onKind(k.id) }))}
+          />
+        )}
+      </div>
       <div className={styles.rows}>
         {contacts.length === 0 ? (
           <div className={styles.empty}>
@@ -273,8 +294,9 @@ function Row({ contact: c, selected, now, owner, onSelect, onSwipe }: { contact:
             )}
           </span>
           <span className={styles.r3}>
+            <ChannelTag channel={c.lastChannel} />
+            {c.channels.length > 1 && <span className={styles.tag} title={c.channels.map((ch) => CHANNELS[ch].label).join(', ')}>+{c.channels.length - 1}</span>}
             {c.reason === 'herinnering' && <span className={cx(styles.tag, styles.crit)}><AlarmClock size={11} /> {t('Herinnering')}</span>}
-            {c.reason === 'gesprek' && <span className={styles.tag}>{t('Gesprek')}</span>}
             {c.hasDraft && <span className={cx(styles.tag, styles.ai)}><Bot size={11} /> {t('Concept')}</span>}
             {c.snoozedUntil && <span className={styles.tag}>{t('tot')} {whenLabel(c.snoozedUntil, now)}</span>}
             {c.expired && <span className={cx(styles.tag, styles.crit)}>{t('Niet beantwoord')}</span>}

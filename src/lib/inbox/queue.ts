@@ -75,6 +75,12 @@ export interface LeadRow {
   sale_price: number | null;
   quoted_price: number | null;
   created_at: string;
+  /** Which form or channel produced the lead (leads.source). */
+  source?: string | null;
+  /** A Google Ads click id came with the lead. */
+  gclid?: string | null;
+  wbraid?: string | null;
+  gbraid?: string | null;
 }
 
 /** A job; `phone` normalised to E.164 by the loader. */
@@ -147,6 +153,8 @@ export interface Contact {
     salePrice: number | null;
     quotedPrice: number | null;
     createdAt: string;
+    source: string | null;
+    viaAds: boolean;
   } | null;
   job: {
     id: string;
@@ -435,6 +443,8 @@ export function buildQueue(input: QueueInput): Contact[] {
             salePrice: lead.sale_price,
             quotedPrice: lead.quoted_price,
             createdAt: lead.created_at,
+            source: lead.source ?? null,
+            viaAds: Boolean(lead.gclid || lead.wbraid || lead.gbraid),
           }
         : null,
       job: job

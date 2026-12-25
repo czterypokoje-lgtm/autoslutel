@@ -36,7 +36,7 @@ export class InboxMigrationMissing extends Error {
   }
 }
 
-const LEAD_COLS = 'id, name, phone_e164, email, brand, model, year, kenteken, service, postcode, status, sale_price, quoted_price, created_at';
+const LEAD_COLS = 'id, name, phone_e164, email, brand, model, year, kenteken, service, postcode, status, sale_price, quoted_price, created_at, source, gclid, wbraid, gbraid';
 const JOB_COLS = 'id, lead_id, customer_phone, scheduled_date, slot_start, status, service_type, city';
 
 type RawJob = Omit<JobRow, 'phone'> & { customer_phone: string | null };

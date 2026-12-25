@@ -91,10 +91,10 @@ export function sampleInbox(now = Date.now()): { payload: QueuePayload; timeline
 
   const lead = (n: number, over: Partial<LeadRow>): LeadRow => ({
     id: uuid(200 + n), name: null, phone_e164: null, email: null, brand: null, model: null, year: null, kenteken: null, service: null, postcode: null,
-    status: 'new', sale_price: null, quoted_price: null, created_at: ago(200), ...over,
+    status: 'new', sale_price: null, quoted_price: null, created_at: ago(200), source: 'hero_wizard', gclid: null, ...over,
   });
   const leads: LeadRow[] = [
-    lead(1, { name: 'Sanne de Vries', phone_e164: '+31612340001', brand: 'Volkswagen', model: 'Golf', year: 2019, kenteken: 'K-482-TB', service: 'Alle sleutels kwijt', postcode: '3511 AB', status: 'qualified', quoted_price: 289 }),
+    lead(1, { name: 'Sanne de Vries', phone_e164: '+31612340001', brand: 'Volkswagen', model: 'Golf', year: 2019, kenteken: 'K-482-TB', service: 'Alle sleutels kwijt', postcode: '3511 AB', status: 'qualified', quoted_price: 289, gclid: 'sample' }),
     lead(2, { name: 'Autobedrijf Jansen', email: 'inkoop@autobedrijf-jansen.example', brand: 'Ford', model: 'Transit', service: '3× reservesleutel', postcode: '3812 CD', status: 'contacted', quoted_price: 540 }),
     lead(3, { name: 'Mehmet Yıldız', phone_e164: '+31612340003', brand: 'BMW', model: '3-serie', year: 2017, kenteken: 'H-204-ZN', service: 'Sleutel reageert niet', status: 'new' }),
     lead(4, { name: 'Fatima El Amrani', phone_e164: '+31612340004', brand: 'Toyota', model: 'Yaris', year: 2020, kenteken: 'RX-719-L', service: 'Reservesleutel', postcode: '2514 EF', status: 'contacted', quoted_price: 189 }),

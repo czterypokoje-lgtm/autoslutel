@@ -48,7 +48,8 @@ export function PipelineBoard({ initial, now, staff, me, canPlan, demo = false }
     const fit = () => {
       if (!root.current) return;
       const top = root.current.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(460, window.innerHeight - top - 16));
+      const below = root.current.parentElement ? parseFloat(getComputedStyle(root.current.parentElement).paddingBottom) || 0 : 0;
+      setHeight(Math.max(460, window.innerHeight - top - below));
     };
     fit();
     window.addEventListener('resize', fit);

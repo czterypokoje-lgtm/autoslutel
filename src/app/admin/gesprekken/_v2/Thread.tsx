@@ -7,7 +7,7 @@ import { snoozeUntil } from '@/lib/inbox/queue';
 import type { Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { Composer, type AiMode, type Draft } from './Composer';
-import { CHANNELS, clock, cx, dayLabel, duration, Menu, whenLabel } from './ui';
+import { ChannelTag, CHANNELS, clock, cx, dayLabel, duration, Menu, whenLabel } from './ui';
 import type { Channel } from '@/lib/inbox/queue';
 import styles from './inbox.module.css';
 
@@ -62,7 +62,7 @@ export function Thread(props: Props) {
   }, [c.key, count]);
 
   const owner = c.assignedTo ? (c.assignedTo === me ? t('Jij') : staff.find((s) => s.id === c.assignedTo)?.name ?? t('Collega')) : null;
-  const sub = [c.phone, c.email, c.channels.map((ch) => CHANNELS[ch].label).join(' · ')].filter(Boolean).join(' · ');
+  const sub = [c.phone, c.email].filter(Boolean).join(' · ');
   const draftReasons: Record<string, string> = {};
   for (const item of items ?? []) if (item.type === 'message' && item.status === 'draft' && item.reason) draftReasons[item.threadId] = item.reason;
 
@@ -74,7 +74,12 @@ export function Thread(props: Props) {
         </button>
         <button type="button" className={styles.whob} onClick={props.onTogglePanel} title={t('Klantgegevens')}>
           <b>{c.name}</b>
-          <span>{sub}</span>
+          <span className={styles.subl}>
+            {c.channels.map((ch) => (
+              <ChannelTag key={ch} channel={ch} />
+            ))}
+            <i>{sub}</i>
+          </span>
         </button>
         <Menu
           label={t('Toewijzen')}
@@ -233,7 +238,8 @@ function Item({ item, firstOfThread, contact }: { item: TimelineItem; firstOfThr
         {item.body}
       </div>
       <div className={styles.mf}>
-        <ch.Icon size={11} aria-label={ch.label} />
+        <ch.Icon size={11} aria-hidden="true" />
+        {ch.label} ·
         {byAi && <><Bot size={11} /> {t('Assistent')} ·</>}
         {out && !byAi && item.author !== 'customer' && <>{item.author.split('@')[0]} ·</>}
         {clock(item.at)}

@@ -9,15 +9,26 @@ import styles from './inbox.module.css';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-export const CHANNELS: Record<Channel, { label: string; Icon: LucideIcon; tone: string }> = {
-  whatsapp: { label: 'WhatsApp', Icon: MessageCircle, tone: styles['ch-wa'] },
-  email: { label: 'E-mail', Icon: Mail, tone: styles['ch-mail'] },
-  phone: { label: 'Telefoon', Icon: Phone, tone: styles['ch-tel'] },
-  form: { label: 'Formulier', Icon: FileText, tone: styles['ch-form'] },
-  webchat: { label: 'Webchat', Icon: Globe, tone: styles['ch-form'] },
-  sms: { label: 'SMS', Icon: MessageSquare, tone: styles['ch-tel'] },
-  other: { label: 'Overig', Icon: Bot, tone: styles['ch-tel'] },
+export const CHANNELS: Record<Channel, { label: string; Icon: LucideIcon; tone: string; tag: string }> = {
+  whatsapp: { label: 'WhatsApp', Icon: MessageCircle, tone: styles['ch-wa'], tag: styles['cht-wa'] },
+  email: { label: 'E-mail', Icon: Mail, tone: styles['ch-mail'], tag: styles['cht-mail'] },
+  phone: { label: 'Telefoon', Icon: Phone, tone: styles['ch-tel'], tag: styles['cht-tel'] },
+  form: { label: 'Formulier', Icon: FileText, tone: styles['ch-form'], tag: styles['cht-form'] },
+  webchat: { label: 'Webchat', Icon: Globe, tone: styles['ch-form'], tag: styles['cht-form'] },
+  sms: { label: 'SMS', Icon: MessageSquare, tone: styles['ch-tel'], tag: styles['cht-tel'] },
+  other: { label: 'Overig', Icon: Bot, tone: styles['ch-tel'], tag: styles['cht-tel'] },
 };
+
+/** The channel by name and colour: where this conversation or message came from. */
+export function ChannelTag({ channel }: { channel: Channel }) {
+  const ch = CHANNELS[channel];
+  return (
+    <span className={cx(styles.cht, ch.tag)}>
+      <ch.Icon size={11} strokeWidth={2.4} />
+      {ch.label}
+    </span>
+  );
+}
 
 export function initials(name: string): string {
   const words = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);

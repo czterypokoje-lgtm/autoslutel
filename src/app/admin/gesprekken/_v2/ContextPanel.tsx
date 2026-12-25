@@ -8,7 +8,8 @@ import { euro, moveTo, parseAmount, STAGES, stageLabel, stageOf, type Stage } fr
 import type { Staff } from '@/lib/inbox/queueData';
 import { waLink } from '@/lib/whatsapp';
 import { usePreviewLanguage } from '../../PreviewLanguage';
-import { Avatar, CHANNELS, cx, Menu, Plate, whenLabel } from './ui';
+import { sourceLabel } from '../../leads/_components/labels';
+import { Avatar, ChannelTag, cx, Menu, Plate, whenLabel } from './ui';
 import styles from './inbox.module.css';
 
 const JOB_STATUS: Record<string, string> = { gepland: 'Gepland', onderweg: 'Onderweg', bezig: 'Bezig', afgerond: 'Afgerond', geannuleerd: 'Geannuleerd' };
@@ -250,8 +251,21 @@ export function ContextPanel({ contact: c, now, me, staff, canPlan, onClose, onA
         </div>
         <div className={styles.f}>
           <span className={styles.k}>{t('Kanalen')}</span>
-          <span className={styles.v}>{c.channels.map((ch) => CHANNELS[ch].label).join(', ')}</span>
+          <span className={styles.stgb}>
+            {c.channels.map((ch) => (
+              <ChannelTag key={ch} channel={ch} />
+            ))}
+          </span>
         </div>
+        {lead && (
+          <div className={styles.f}>
+            <span className={styles.k}>{t('Bron')}</span>
+            <span className={styles.v}>
+              {t(sourceLabel(lead.source))}
+              {lead.viaAds ? ` · ${t('via Google Ads')}` : ''}
+            </span>
+          </div>
+        )}
       </div>
     </aside>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Contact, View } from '@/lib/inbox/queue';
+import type { Channel, Contact, View } from '@/lib/inbox/queue';
 import { inView, snoozeUntil, sortView } from '@/lib/inbox/queue';
 import type { QueuePayload, Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
@@ -45,6 +45,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
   const [pane, setPane] = useState<'list' | 'thread'>(() => (openLead && selected ? 'thread' : 'list'));
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<KindFilter>('alle');
+  const [channel, setChannel] = useState<Channel | 'alle'>('alle');
   const [panelWide, setPanelWide] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<'reply' | 'note'>('reply');
@@ -63,7 +64,9 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
     const fit = () => {
       if (!root.current) return;
       const top = root.current.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(460, window.innerHeight - top - 16));
+      /* Down to the bottom of the window, less whatever padding the shell keeps under its content. */
+      const below = root.current.parentElement ? parseFloat(getComputedStyle(root.current.parentElement).paddingBottom) || 0 : 0;
+      setHeight(Math.max(460, window.innerHeight - top - below));
     };
     fit();
     window.addEventListener('resize', fit);
@@ -117,10 +120,18 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
       (c) =>
         inView(c, view, me.id) &&
         (kind === 'alle' || view === 'systeem' || c.kind === kind) &&
+        (channel === 'alle' || c.channels.includes(channel)) &&
         (!q || [c.name, c.phone, c.email, c.lead?.car, c.lead?.kenteken, c.lead?.service, c.preview.text].some((v) => v?.toLowerCase().includes(q)))
     );
     return sortView(list, view);
-  }, [contacts, view, kind, query, me.id]);
+  }, [contacts, view, kind, channel, query, me.id]);
+
+  /* The channel chips: which channels occur in this view, most used first. */
+  const channelCounts = useMemo(() => {
+    const tally = new Map<Channel, number>();
+    for (const c of contacts) if (inView(c, view, me.id)) for (const ch of c.channels) tally.set(ch, (tally.get(ch) ?? 0) + 1);
+    return [...tally.entries()].sort((a, b) => b[1] - a[1]);
+  }, [contacts, view, me.id]);
 
   /* The open conversation stays open when it leaves the list (answered, snoozed): the work is not done mid-sentence. */
   const active = contacts.find((c) => c.key === selected) ?? null;
@@ -328,6 +339,7 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
   const changeView = (v: View) => {
     setView(v);
     setQuery('');
+    setChannel('alle');
     setPane('list');
     setSelected(null);
   };
@@ -385,10 +397,13 @@ export function Inbox({ initial, staff, me, canPlan, demo, openLead }: Props) {
           staff={staff}
           query={query}
           kind={kind}
+          channel={channel}
+          channelCounts={channelCounts}
           canPlan={canPlan}
           onView={changeView}
           onQuery={setQuery}
           onKind={setKind}
+          onChannel={setChannel}
           onSelect={select}
           onSwipe={(c, direction) => (direction === 'done' ? done(c) : snooze(c, snoozeUntil('morgen', now)))}
         />
