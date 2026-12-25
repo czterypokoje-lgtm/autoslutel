@@ -6,6 +6,7 @@ import type { Contact } from '@/lib/inbox/queue';
 import { callChannel, snoozeUntil } from '@/lib/inbox/queue';
 import type { Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
+import { MessageMedia } from '../MessageMedia';
 import { Composer, type AiMode, type Draft } from './Composer';
 import { Car, ChannelTag, CHANNELS, clock, cx, dayLabel, duration, Menu, whenLabel } from './ui';
 import type { Channel } from '@/lib/inbox/queue';
@@ -240,7 +241,8 @@ function Item({ item, firstOfThread, contact }: { item: TimelineItem; firstOfThr
     <div className={cx(styles.msg, out ? styles.out : styles.in, byAi && styles.byai, item.channel !== 'whatsapp' && styles.mail)}>
       <div className={styles.bub}>
         {subject && <span className={styles.subj}>{subject}</span>}
-        {item.body}
+        {item.media && <MessageMedia messageId={item.id} media={item.media} />}
+        {!(item.media && !item.media.hasCaption) && item.body}
       </div>
       <div className={styles.mf}>
         <ch.Icon size={11} aria-hidden="true" />

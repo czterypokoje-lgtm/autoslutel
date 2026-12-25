@@ -1,0 +1,164 @@
+/*
+ * WhatsApp attachments inside a message. Used by three screens with three sets
+ * of design tokens, so nothing here reads a screen's variables: colours come
+ * from `currentColor`, which also keeps it legible inside a dark bubble.
+ */
+
+.thumb {
+  display: block;
+  padding: 0;
+  margin: 0 0 4px;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: zoom-in;
+  line-height: 0;
+  max-width: 100%;
+}
+.thumb img {
+  display: block;
+  max-width: min(260px, 100%);
+  max-height: 260px;
+  min-width: 72px;
+  min-height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.thumb:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.86);
+  cursor: zoom-out;
+  white-space: normal;
+}
+.bar {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+  cursor: default;
+}
+.barBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.barBtn:hover,
+.barBtn:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+}
+.full {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.player {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 4px;
+  max-width: 100%;
+  white-space: normal;
+}
+.player audio {
+  width: min(300px, 100%);
+  height: 40px;
+}
+.video {
+  display: block;
+  max-width: min(320px, 100%);
+  max-height: 320px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  margin: 0 0 4px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  max-width: min(320px, 100%);
+  white-space: normal;
+}
+.file:hover,
+.file:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.file svg {
+  grid-row: span 2;
+}
+.fileName {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileMeta {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-style: italic;
+  opacity: 0.85;
+  white-space: normal;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

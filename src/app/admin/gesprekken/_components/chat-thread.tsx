@@ -23,6 +23,7 @@ import { waLink } from '@/lib/whatsapp';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import type { Conversation } from '../ConversationConsole';
 import InboxComposer from '../InboxComposer';
+import { MessageMedia } from '../MessageMedia';
 
 import { CHANNEL_LABEL, clock, displayName, duration, longDate, OUTCOME_LABEL } from './data';
 import { ConversationTags } from './ConversationTags';
@@ -176,7 +177,10 @@ export function ChatThread({ conversation, showBackButton, onBack, onOpenContact
                       <MessageContent>
                         <BubbleGroup>
                           <Bubble variant={isOutbound ? 'default' : 'muted'} align={align} className={cn(isDraft && 'opacity-60', turn.status === 'failed' && 'line-through')}>
-                            <BubbleContent className="whitespace-pre-wrap">{turn.message}</BubbleContent>
+                            <BubbleContent className="whitespace-pre-wrap">
+                              {turn.media && turn.id && <MessageMedia messageId={turn.id} media={turn.media} />}
+                              {!(turn.media && !turn.media.hasCaption) && turn.message}
+                            </BubbleContent>
                           </Bubble>
                         </BubbleGroup>
                         <MessageFooter>{footer}</MessageFooter>

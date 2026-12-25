@@ -8,7 +8,9 @@ import {
   Wrench, Inbox, ChevronDown, UserPlus, CalendarPlus, Sparkles,
 } from 'lucide-react';
 import { waLink } from '@/lib/whatsapp';
+import type { MediaView } from '@/lib/inbox/mediaMeta';
 import InboxComposer from './InboxComposer';
+import { MessageMedia } from './MessageMedia';
 import styles from './gesprekken.module.css';
 
 export interface Conversation {
@@ -19,7 +21,8 @@ export interface Conversation {
   outcome: string | null;
   durationSecs: number | null;
   summary: string | null;
-  turns: { role: 'agent' | 'user'; message: string; author?: string; status?: string; at?: string }[];
+  /* `id` and `media` exist on inbox messages only: a WhatsApp attachment drawn by MessageMedia. */
+  turns: { role: 'agent' | 'user'; message: string; author?: string; status?: string; at?: string; id?: string; media?: MediaView | null }[];
   createdAt: string;
   /* Present for inbox threads (WhatsApp / e-mail / form), absent for ElevenLabs call transcripts. */
   thread?: {
@@ -333,7 +336,8 @@ export default function ConversationConsole({ conversations }: { conversations: 
                       <span className={turn.role === 'agent' ? styles.whoAgent : styles.whoUser}>
                         <PreviewText>{turn.role === 'agent' ? 'Assistent' : 'Klant'}</PreviewText>
                       </span>
-                      <p className={styles.turnText}>{turn.message}</p>
+                      {turn.media && turn.id && <div><MessageMedia messageId={turn.id} media={turn.media} /></div>}
+                      {!(turn.media && !turn.media.hasCaption) && <p className={styles.turnText}>{turn.message}</p>}
                     </div>
                   ))
                 )}

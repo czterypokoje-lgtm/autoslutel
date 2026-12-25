@@ -6,6 +6,7 @@ import { toE164NL } from '@/lib/phone';
 import ConversationConsole, { type Conversation } from './ConversationConsole';
 import { INBOX_V2, STUDIO_UI } from '@/config/install';
 import { listThreads } from '@/lib/inbox/store';
+import { mediaView } from '@/lib/inbox/mediaMeta';
 import { replyChannel } from '@/lib/inbox/send';
 import { withinServiceWindow } from '@/lib/inbox/whatsapp';
 import { Chat } from './_components/chat';
@@ -187,6 +188,7 @@ export default async function GesprekkenPage({ searchParams }: { searchParams: P
     };
   });
 
+  const now = requestNow();
   const inboxConversations: Conversation[] = inboxThreads.map((t) => {
     const key = t.phone;
     const lead = (t.lead_id ? leadById.get(t.lead_id) : null) ?? (key ? leadByPhone.get(key) : null) ?? null;
@@ -206,6 +208,9 @@ export default async function GesprekkenPage({ searchParams }: { searchParams: P
         author: m.author,
         status: m.status,
         at: m.created_at,
+        id: m.id,
+        /* A WhatsApp photo, voice note or document: only how to draw it; the file comes from /api/admin/inbox/media. */
+        media: mediaView(m.meta, m.created_at, now),
       })),
       createdAt: t.last_message_at,
       lead: lead
@@ -252,7 +257,7 @@ export default async function GesprekkenPage({ searchParams }: { searchParams: P
   if (STUDIO_UI && !error) {
     return (
       <div className="kfc-neutral">
-        <Chat operator={operator.id} conversations={conversations} now={requestNow()} />
+        <Chat operator={operator.id} conversations={conversations} now={now} />
       </div>
     );
   }

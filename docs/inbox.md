@@ -31,7 +31,8 @@ Status: gebouwd op branch `feat/inbox`, migratie `0105_inbox.sql`. Scherm: `/adm
 | Kan een bericht dubbel binnenkomen? | Nee: het provider-id is uniek in `inbox_messages`; een retry is een no-op. |
 | Kan de assistent iets kapotmaken? | Het model heeft geen tools. Het levert tekst + `needs_human`; `send.ts` is de enige plek die verzendt, en alleen in stand `auto`. Een menselijke reply zet `auto` uit. |
 | Wat gaat naar derden? | Meta (WhatsApp-berichten, dat is inherent), Resend (de e-mail, al onze mailprovider), Anthropic (de gesprekstekst om een concept te maken; API-verkeer wordt niet gebruikt voor training). Zet alle drie in het verwerkingsregister; Meta's *WhatsApp Business Data Processing Terms* accepteer je in Business Manager. |
-| Verwerkt de assistent bijlagen of media? | Nee. Foto's, audio en bijlagen worden genoteerd als `[image]` / bestandsnaam, niet opgehaald. |
+| Verwerkt de assistent bijlagen of media? | Nee. De assistent leest alleen tekst: een foto zonder bijschrift is voor hem `[foto]`. Het bestand zelf gaat niet naar Anthropic en niet naar Telegram. |
+| Waar staan foto's, spraakberichten en documenten uit WhatsApp? | In de privé-bucket `whatsapp-media` in onze eigen Supabase (migratie 0182). Geen publieke URL; alleen een ingelogde `owner` of `kantoor` krijgt via `/api/admin/inbox/media` een link die na 5 minuten verloopt. Zie "WhatsApp-media" hieronder. |
 | Onofficiële WhatsApp-koppelingen (WhatsApp Web, Baileys, `wacli`, OpenClaw-kanaal)? | Niet voor klantverkeer: in strijd met de WhatsApp-voorwaarden, bannable, en de sessie staat op een server die we niet controleren. De Cloud API is de officiële weg en kost niets voor service-gesprekken binnen 24 uur. |
 
 ## Aanzetten — stap voor stap
@@ -115,8 +116,8 @@ WhatsApp-agent uit óf laat de CRM-assistent op `off`.
 - WhatsApp-templates (berichten buiten 24 uur, of naar een nummer dat ons nooit schreef).
   Nodig zodra het kantoor vanuit het CRM een formulier-lead wil appen. Vraagt template-
   goedkeuring bij Meta + één extra `type: 'template'` tak in `sendWhatsAppText`.
-- Media ophalen (foto van de sleutel via WhatsApp). Meta geeft een media-id; downloaden kan
-  met hetzelfde token. Pas doen als de office erom vraagt, vanwege opslag van klantfoto's.
+- Media **versturen** vanuit het CRM (een foto naar de klant). Ontvangen zit erin, zie
+  "WhatsApp-media" hieronder.
 - Toewijzen aan een medewerker, snooze, interne notities op een thread. Notities bestaan al
   op de lead; de rest komt als er meer dan één persoon in de inbox werkt.
 - Website-chatwidget. De drie gevraagde kanalen zijn er; een widget is een vierde webhook op
@@ -208,7 +209,58 @@ Wat er anders is:
 - De lijst wordt elke 20 seconden opnieuw gelezen zolang het tabblad zichtbaar is (geen websocket).
 
 Niet in deze versie: WhatsApp-sjabloonberichten buiten het 24-uursvenster (het scherm biedt dan
-bellen of WhatsApp openen), media uit WhatsApp, pushmeldingen.
+bellen of WhatsApp openen), media versturen, pushmeldingen. Ontvangen media (foto, spraakbericht,
+document) staat wel in de tijdlijn, zie "WhatsApp-media".
 
 Zonder database bekijken: `CRM_PREVIEW=1 CRM_INBOX=v2 CRM_UI=studio npx next dev` toont beide
 schermen met voorbeeldgegevens; er wordt niets opgeslagen.
+
+## WhatsApp-media: foto's, spraakberichten en documenten
+
+Status: gebouwd op branch `feat/whatsapp-media`, migratie `0182_whatsapp_media.sql`. Werkt in alle
+drie de schermen (oude console, Studio-chat, Gesprekken v2); geen nieuwe omgevingsvariabelen.
+
+Aanzetten: voer `supabase/migrations/0182_whatsapp_media.sql` uit op het Autosleutel24-project
+(maakt de privé-bucket `whatsapp-media` en één leesregel; verandert geen tabellen), daarna deployen.
+Zonder de migratie blijft alles werken zoals het was: het bericht komt binnen als `[foto]` en het
+scherm meldt "niet beschikbaar: opslaan mislukt" met een knop om het opnieuw te proberen.
+
+Hoe het loopt:
+
+1. De webhook krijgt van Meta een media-id (`image`, `audio` — een spraakbericht is `audio` met
+   `voice: true` —, `video`, `document`, `sticker`). Het bericht wordt meteen opgeslagen met het
+   bijschrift als tekst, of `[foto]` / `[spraakbericht]` / `[document: naam.pdf]` zonder bijschrift,
+   en `meta.media.status = 'pending'`. Meta krijgt direct zijn 200.
+2. In `after()` haalt `src/lib/inbox/media.ts` het bestand op: `GET /{media-id}` geeft een link die
+   ongeveer vijf minuten leeft, de download gebruikt hetzelfde `WHATSAPP_ACCESS_TOKEN`. Daarom nu,
+   en niet pas als iemand het gesprek opent.
+3. Het bestand gaat naar `whatsapp-media/<thread-id>/<bericht-id>.<ext>`; `meta.media` krijgt
+   `status: 'stored'`, `path`, `mime`, `size`, en houdt `caption`, `filename` en `kind`.
+4. Mislukt het (te groot, Meta weigert, opslag weigert), dan staat dat in `meta.media.error` en in
+   de Vercel-log als `[whatsapp] media …` met alleen ons eigen bericht-id en een reden. Het bericht
+   zelf blijft staan. In het scherm staat "Opnieuw proberen": dat haalt het bestand nogmaals op
+   zolang Meta het nog heeft.
+
+Grenzen en keuzes:
+
+- **25 MB** per bestand (`MAX_MEDIA_BYTES`, ook de limiet van de bucket). Groter wordt niet
+  opgehaald; het scherm zegt "te groot".
+- **Nooit publiek.** De bucket is `public = false` en de migratie zet dat terug als iemand het met
+  de hand omzet. Lezen mag alleen `owner` en `kantoor`; schrijven kan alleen de webhook (service
+  role). De browser krijgt geen opslagpad en geen Meta-id, alleen het bericht-id.
+- **Alleen gewone beeld-, audio- en videotypes** (jpeg, png, webp, gif, audio/*, mp4, 3gp, mov,
+  webm) worden in het scherm getoond. Al het andere, wat Meta er ook over zegt, is een download.
+- De assistent en de Telegram-melding krijgen alleen de tekst (`[foto]`), nooit het bestand.
+- Bewaartermijn: zoals de berichten zelf, nog niet geautomatiseerd. Wie later gesloten threads
+  opruimt, ruimt ook de map `<thread-id>/` in de bucket op.
+- KeyForCars heeft geen WhatsApp-koppeling; zonder `WHATSAPP_ACCESS_TOKEN` wordt er niets opgehaald.
+
+Getest in `tests/unit/whatsapp-parse.test.mjs` (de webhook-payload), `tests/unit/whatsapp-media-fetch.test.mjs`
+(ophalen tegen een nagebootste Meta, inclusief de 25 MB-grens) en `tests/pglite/whatsapp-media.test.mjs`
+(de bucket en wie erbij mag).
+
+Controle na deploy: stuur vanaf een eigen telefoon een foto, een spraakbericht en een pdf naar het
+nummer. Ze verschijnen binnen enkele seconden in `/admin/gesprekken`; de foto opent groot bij
+klikken, het spraakbericht speelt af, de pdf downloadt. Open daarna de link van de foto in een
+privévenster zonder in te loggen: dat moet weigeren.
+

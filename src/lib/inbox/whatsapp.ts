@@ -20,59 +20,12 @@ export function verifyMetaSignature(rawBody: string, header: string | null, appS
   return given.length === expected.length && timingSafeEqual(Buffer.from(given, 'hex'), Buffer.from(expected, 'hex'));
 }
 
-export interface InboundText {
-  id: string;
-  from: string; // digits, no plus
-  name: string | null;
-  text: string;
-  type: string;
-  timestamp: number;
-}
-export interface StatusUpdate {
-  id: string;
-  status: 'sent' | 'delivered' | 'read' | 'failed';
-  error: string | null;
-}
+/* The payload parser lives in a pure module so the unit tests can import it. */
+export { parseWebhook } from './whatsappParse';
+export type { InboundMedia, InboundText, MediaKind, StatusUpdate } from './whatsappParse';
 
-/** The parts of the webhook we act on. Anything else is logged and dropped. */
-export function parseWebhook(payload: unknown): { messages: InboundText[]; statuses: StatusUpdate[] } {
-  const messages: InboundText[] = [];
-  const statuses: StatusUpdate[] = [];
-  const root = payload as { entry?: { changes?: { value?: Record<string, unknown> }[] }[] } | null;
-  for (const entry of root?.entry ?? []) {
-    for (const change of entry.changes ?? []) {
-      const value = change.value ?? {};
-      const contacts = (value.contacts as { wa_id?: string; profile?: { name?: string } }[] | undefined) ?? [];
-      const nameOf = (waId: string) => contacts.find((c) => c.wa_id === waId)?.profile?.name ?? null;
-      for (const m of (value.messages as Record<string, unknown>[] | undefined) ?? []) {
-        const id = String(m.id ?? '');
-        const from = String(m.from ?? '').replace(/\D/g, '');
-        if (!id || !from) continue;
-        const type = String(m.type ?? 'unknown');
-        const text =
-          type === 'text'
-            ? String((m.text as { body?: string })?.body ?? '')
-            : type === 'button'
-              ? String((m.button as { text?: string })?.text ?? '')
-              : type === 'interactive'
-                ? String(
-                    (m.interactive as { button_reply?: { title?: string }; list_reply?: { title?: string } })?.button_reply?.title ??
-                      (m.interactive as { list_reply?: { title?: string } })?.list_reply?.title ??
-                      ''
-                  )
-                : `[${type}]`; // image/audio/document/location: noted, not fetched (privacy, and nobody asked for media yet)
-        messages.push({ id, from, name: nameOf(from), text: text.trim() || `[${type}]`, type, timestamp: Number(m.timestamp ?? 0) * 1000 });
-      }
-      for (const s of (value.statuses as Record<string, unknown>[] | undefined) ?? []) {
-        const status = String(s.status ?? '');
-        if (status !== 'sent' && status !== 'delivered' && status !== 'read' && status !== 'failed') continue;
-        const errors = s.errors as { title?: string; message?: string }[] | undefined;
-        statuses.push({ id: String(s.id ?? ''), status, error: errors?.[0]?.message ?? errors?.[0]?.title ?? null });
-      }
-    }
-  }
-  return { messages, statuses };
-}
+/** The Graph API base (with version) or a path under it. */
+export const graphUrl = (path = '') => (path ? `${GRAPH}/${path.replace(/^\/+/, '')}` : GRAPH);
 
 /**
  * Free-form text is allowed only within 24 hours of the customer's last
