@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { installServes } from '@/config/install';
 import { toE164NL } from '@/lib/phone';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { mediaView, type MediaView } from './mediaMeta';
 import { buildQueue, type CallRow, type Contact, type JobRow, type LeadRow, type StateRow, type TaskRow, type ThreadRow } from './queue';
 
 /*
@@ -147,6 +148,8 @@ export type TimelineItem =
       error: string | null;
       /** Why the assistant wants a person to look, on its drafts. */
       reason: string | null;
+      /** A WhatsApp photo, voice note or document: how to draw it, never where it is stored. */
+      media?: MediaView | null;
     }
   | {
       type: 'call';
@@ -198,6 +201,7 @@ export async function loadTimeline(db: SupabaseClient, req: TimelineRequest): Pr
       status: m.status,
       error: m.error ?? null,
       reason: typeof meta?.reason === 'string' ? meta.reason : null,
+      media: mediaView(m.meta, m.created_at),
     });
   }
   for (const c of calls?.data ?? []) {

@@ -1,5 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { afterInbound } from '@/lib/inbox/handleInbound';
+import { storeInboundMedia } from '@/lib/inbox/media';
+import { pendingMedia } from '@/lib/inbox/mediaMeta';
 import { addMessage, setMessageStatus, whatsappThread } from '@/lib/inbox/store';
 import { parseWebhook, verifyMetaSignature } from '@/lib/inbox/whatsapp';
 import { toE164NL } from '@/lib/phone';
@@ -18,6 +20,11 @@ export const maxDuration = 120;
  * unsigned is dropped. Store first, answer 200, then do the slow work in
  * `after()` — Meta retries anything that does not answer within seconds, and
  * the unique provider id makes a retry harmless anyway.
+ *
+ * A photo, voice note or document arrives as a media id. The message is stored
+ * at once with `meta.media.status = 'pending'`; the file itself is fetched in
+ * `after()` (src/lib/inbox/media.ts), first, because Meta's download link
+ * lives only minutes.
  */
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
@@ -55,16 +62,26 @@ export async function POST(request: Request) {
         author: 'customer',
         body: m.text,
         external_id: m.id,
-        meta: { type: m.type, sent_at: m.timestamp ? new Date(m.timestamp).toISOString() : null },
+        meta: {
+          type: m.type,
+          sent_at: m.timestamp ? new Date(m.timestamp).toISOString() : null,
+          ...(m.media ? { media: pendingMedia(m.media) } : {}),
+        },
       });
       if (!stored) continue; // retry of a message we already have
       after(async () => {
+        /* Started before the slower steps and awaited last: it never throws, and a failure is recorded on the message. */
+        const media = m.media ? storeInboundMedia(stored.id) : null;
         try {
           await ensureWhatsappLead(createSupabaseAdminClient(), phone, m.text);
         } catch (error) {
           console.error('[whatsapp] lead step failed', error);
         }
-        await afterInbound(thread, stored);
+        try {
+          await afterInbound(thread, stored);
+        } finally {
+          await media;
+        }
       });
     } catch (error) {
       console.error('[whatsapp] inbound failed', error);
