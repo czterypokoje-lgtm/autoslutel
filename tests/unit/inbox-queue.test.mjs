@@ -209,3 +209,20 @@ test('snooze presets are Amsterdam office times', () => {
   assert.equal(snoozeUntil('morgen', summer), '2026-07-07T07:00:00.000Z');
   assert.equal(snoozeUntil('week', summer), '2026-07-13T07:00:00.000Z');
 });
+
+test('chatbot conversations keep their own channel and are found under Alle gesprekken', () => {
+  const [web] = queue({ calls: [call({ channel: 'webchat', phone: null, outcome: 'success', id: 'web1' })] });
+  assert.equal(web.lastChannel, 'webchat');
+  /* The assistant finished it: nobody waits, so it is not in the queue, but it is not lost. */
+  assert.equal(web.bucket, 'klaar');
+  assert.equal(inView(web, 'wacht', ME), false);
+  assert.ok(inView(web, 'alles', ME));
+  assert.ok(inView(web, 'klaar', ME));
+
+  const [bot] = queue({ calls: [call({ channel: 'whatsapp', outcome: 'unknown' })] });
+  assert.equal(bot.lastChannel, 'wabot', 'the WhatsApp chatbot is not the WhatsApp inbox');
+  assert.equal(bot.bucket, 'wacht');
+  /* Suppliers stay out of the customer views, also out of "everything". */
+  const [shop] = queue({ threads: [thread({ channel: 'email', phone: null, email: 'billing@shopify.com' })] });
+  assert.equal(inView(shop, 'alles', ME), false);
+});

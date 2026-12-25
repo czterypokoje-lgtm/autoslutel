@@ -15,9 +15,10 @@ export const CHANNELS: Record<Channel, { label: string; Icon: LucideIcon; tone: 
   email: { label: 'E-mail', Icon: Mail, tone: styles['ch-mail'], tag: styles['cht-mail'] },
   phone: { label: 'Telefoon', Icon: Phone, tone: styles['ch-tel'], tag: styles['cht-tel'] },
   form: { label: 'Formulier', Icon: FileText, tone: styles['ch-form'], tag: styles['cht-form'] },
-  webchat: { label: 'Webchat', Icon: Globe, tone: styles['ch-form'], tag: styles['cht-form'] },
+  webchat: { label: 'Website chatbot', Icon: Bot, tone: styles['ch-form'], tag: styles['cht-form'] },
+  wabot: { label: 'WhatsApp chatbot', Icon: Bot, tone: styles['ch-wa'], tag: styles['cht-wa'] },
   sms: { label: 'SMS', Icon: MessageSquare, tone: styles['ch-tel'], tag: styles['cht-tel'] },
-  other: { label: 'Overig', Icon: Bot, tone: styles['ch-tel'], tag: styles['cht-tel'] },
+  other: { label: 'Overig', Icon: Globe, tone: styles['ch-tel'], tag: styles['cht-tel'] },
 };
 
 /** The channel by name and colour: where this conversation or message came from. */

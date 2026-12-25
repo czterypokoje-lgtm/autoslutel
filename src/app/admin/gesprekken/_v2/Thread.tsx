@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AlarmClock, ArrowLeft, Bot, Check, CheckCheck, CircleAlert, PanelRight, PhoneCall, RotateCcw, StickyNote, UserRound } from 'lucide-react';
 import type { Contact } from '@/lib/inbox/queue';
-import { snoozeUntil } from '@/lib/inbox/queue';
+import { callChannel, snoozeUntil } from '@/lib/inbox/queue';
 import type { Staff, TimelineItem } from '@/lib/inbox/queueData';
 import { usePreviewLanguage } from '../../PreviewLanguage';
 import { Composer, type AiMode, type Draft } from './Composer';
@@ -13,7 +13,6 @@ import styles from './inbox.module.css';
 
 const STATUS: Record<string, string> = { sent: 'Verzonden', delivered: 'Afgeleverd', read: 'Gelezen', failed: 'Niet verzonden' };
 const OUTCOME: Record<string, string> = { success: 'Gelukt', failure: 'Niet gelukt', unknown: 'Uitkomst onbekend' };
-const KNOWN: ReadonlySet<string> = new Set(['phone', 'whatsapp', 'webchat', 'sms']);
 
 export interface ThreadActions {
   onBack: () => void;
@@ -196,9 +195,9 @@ function Item({ item, firstOfThread, contact }: { item: TimelineItem; firstOfThr
   }
 
   if (item.type === 'call') {
-    const channel: Channel = KNOWN.has(item.channel) ? (item.channel as Channel) : 'other';
+    const channel: Channel = callChannel(item.channel);
     const ch = CHANNELS[channel];
-    const title = channel === 'phone' ? t('Telefoongesprek met de assistent') : `${ch.label}: ${t('gesprek met de assistent')}`;
+    const title = channel === 'phone' ? t('Telefoongesprek met de assistent') : ch.label;
     return (
       <div className={styles.card}>
         <div className={styles.ch1}>

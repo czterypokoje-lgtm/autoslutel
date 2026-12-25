@@ -87,6 +87,16 @@ export function sampleInbox(now = Date.now()): { payload: QueuePayload; timeline
       id: uuid(102), channel: 'phone', phone: '+31612340001', outcome: 'success', summary: 'Sanne belde om te vragen of WhatsApp was aangekomen. De assistent bevestigde dat een collega een prijs stuurt.',
       first_user: null, duration_secs: 48, created_at: ago(10), turns: [{ role: 'user', message: 'Is mijn WhatsApp aangekomen?' }, { role: 'agent', message: 'Ja, een collega stuurt u zo de prijs.' }],
     },
+    {
+      id: uuid(103), channel: 'webchat', phone: null, outcome: 'success', summary: 'Bezoeker vroeg via de website wat een reservesleutel voor een Renault Clio kost. De assistent gaf de prijsindicatie en de openingstijden.',
+      first_user: null, duration_secs: null, created_at: ago(95),
+      turns: [{ role: 'user', message: 'Wat kost een reservesleutel voor een Renault Clio uit 2018?' }, { role: 'agent', message: 'Een reservesleutel voor een Clio kost meestal tussen €150 en €220, op locatie. Zal ik uw nummer noteren zodat een collega u belt?' }, { role: 'user', message: 'Nee dank u, ik weet genoeg.' }],
+    },
+    {
+      id: uuid(104), channel: 'whatsapp', phone: '+31612340011', outcome: 'unknown', summary: 'Klant vroeg via de WhatsApp-chatbot of jullie ook op zondag komen. Geen afspraak gemaakt.',
+      first_user: null, duration_secs: null, created_at: ago(55),
+      turns: [{ role: 'user', message: 'Komen jullie ook op zondag?' }, { role: 'agent', message: 'Ja, op zondag zijn wij bereikbaar voor spoed. Waar staat de auto?' }],
+    },
   ];
 
   const lead = (n: number, over: Partial<LeadRow>): LeadRow => ({

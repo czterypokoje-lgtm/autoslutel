@@ -11,10 +11,11 @@
  * runs it as is.
  */
 
-export type Channel = 'whatsapp' | 'email' | 'form' | 'phone' | 'webchat' | 'sms' | 'other';
+/* 'wabot' and 'webchat' are the assistant's own conversations (agent_conversations): the WhatsApp chatbot and the website chatbot. 'whatsapp' is the office's WhatsApp inbox. */
+export type Channel = 'whatsapp' | 'email' | 'form' | 'phone' | 'webchat' | 'wabot' | 'sms' | 'other';
 export type Bucket = 'wacht' | 'klant' | 'snooze' | 'klaar';
 export type Kind = 'leads' | 'webshop' | 'overig' | 'systeem';
-export type View = 'wacht' | 'mijn' | 'vrij' | 'klant' | 'snooze' | 'klaar' | 'systeem';
+export type View = 'wacht' | 'mijn' | 'vrij' | 'klant' | 'snooze' | 'klaar' | 'alles' | 'systeem';
 
 /** One row of public.inbox_queue() (migration 0160). */
 export interface ThreadRow {
@@ -192,8 +193,9 @@ const ms = (iso: string | null | undefined): number => {
 };
 const iso = (n: number) => new Date(n).toISOString();
 
-const CALL_CHANNELS: ReadonlySet<string> = new Set(['phone', 'whatsapp', 'webchat', 'sms']);
-const callChannel = (c: string): Channel => (CALL_CHANNELS.has(c) ? (c as Channel) : 'other');
+const CALL_CHANNELS: Record<string, Channel> = { phone: 'phone', whatsapp: 'wabot', webchat: 'webchat', sms: 'sms' };
+/** The channel of an assistant conversation, as the list names it. */
+export const callChannel = (c: string): Channel => CALL_CHANNELS[c] ?? 'other';
 
 /* Senders that are never a customer: platforms, payment, ads, our own tools. Same list as the old screen (topics.ts). */
 const SYSTEM_SENDER =
@@ -403,7 +405,7 @@ export function buildQueue(input: QueueInput): Contact[] {
     contacts.push({
       key,
       keys,
-      name: lead?.name || ts.map((t) => t.name).find(Boolean) || phone || email || 'Onbekend nummer',
+      name: lead?.name || ts.map((t) => t.name).find(Boolean) || phone || email || (newestCall && callChannel(newestCall.channel) === 'webchat' ? 'Websitebezoeker' : 'Onbekend nummer'),
       phone,
       email,
       kind: kindOf(ts, cs, Boolean(lead), Boolean(job)),
@@ -482,6 +484,9 @@ export function inView(c: Contact, view: View, me: string): boolean {
       return c.bucket === 'snooze';
     case 'klaar':
       return c.bucket === 'klaar';
+    /* Everything with a customer, handled or not: where a chatbot conversation the assistant finished is found. */
+    case 'alles':
+      return true;
   }
 }
 

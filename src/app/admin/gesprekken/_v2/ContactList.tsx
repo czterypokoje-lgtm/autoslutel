@@ -18,6 +18,7 @@ export const VIEWS: { id: View; label: string; Icon: LucideIcon; empty: [string,
   { id: 'klant', label: 'Wacht op klant', Icon: Clock, empty: ['Geen openstaande antwoorden', 'Gesprekken waarin wij als laatste schreven staan hier.'] },
   { id: 'snooze', label: 'Gesnoozed', Icon: AlarmClock, empty: ['Niets geparkeerd', 'Snooze een gesprek om het op een later moment terug te krijgen.'] },
   { id: 'klaar', label: 'Afgehandeld', Icon: Check, empty: ['Nog niets afgehandeld', 'Afgehandelde gesprekken blijven hier vindbaar.'] },
+  { id: 'alles', label: 'Alle gesprekken', Icon: MessagesSquare, empty: ['Nog geen gesprekken', 'Elk gesprek met een klant staat hier, afgehandeld of niet.'] },
   { id: 'systeem', label: 'Systeem', Icon: Server, empty: ['Geen systeemmail', 'Facturen en meldingen van platforms komen hier, buiten de klantenrij.'] },
 ];
 

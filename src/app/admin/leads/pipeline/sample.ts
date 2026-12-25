@@ -25,7 +25,7 @@ export function samplePipeline(now = Date.now()): { cards: PipelineCard[]; now: 
       hasJob: Boolean(c.job),
       job: c.job ? { id: c.job.id, date: c.job.date, slot: c.job.slot } : null,
       task: c.task ? { description: c.task.description, dueAt: c.task.dueAt } : null,
-      channel: c.lastChannel === 'sms' || c.lastChannel === 'other' ? null : c.lastChannel,
+      channel: c.lastChannel === 'sms' || c.lastChannel === 'other' ? null : c.lastChannel === 'wabot' ? 'whatsapp' : c.lastChannel,
       waitingSince: c.bucket === 'wacht' ? c.waitingSince : null,
       hasConversation: true,
     });
