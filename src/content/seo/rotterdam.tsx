@@ -6,7 +6,7 @@ export default function RotterdamSeoContent() {
     <div className={styles.seoContent}>
       <h2>Dé Autosleutel Specialist in Rotterdam en de Havenregio</h2>
       <p>
-        Autosleutel kwijtgeraakt in Rotterdam? Dat levert direct stress op, of u nu in het drukke Rotterdam Centrum staat, op de Kop van Zuid, of onderweg bent naar de haven. Autosleutel24 biedt de snelste mobiele autosleutelservice van de regio Rijnmond. Wij begrijpen dat u geen tijd heeft voor lange wachttijden bij de dealer of dure wegsleepkosten. Onze ervaren monteurs komen razendsnel naar uw locatie—van Delfshaven tot IJsselmonde—en verhelpen het probleem ter plaatse. Zo kunt u uw weg door de Maasstad snel weer vervolgen.
+        Autosleutel kwijtgeraakt in Rotterdam? Dat levert direct stress op, of u nu in het drukke Rotterdam Centrum staat, op de Kop van Zuid, of onderweg bent naar de haven. Autosleutel24 biedt een mobiele autosleutelservice in de regio Rijnmond. Wij begrijpen dat u geen tijd heeft voor lange wachttijden bij de dealer of dure wegsleepkosten. Onze ervaren monteurs komen razendsnel naar uw locatie—van Delfshaven tot IJsselmonde—en verhelpen het probleem ter plaatse. Zo kunt u uw weg door de Maasstad snel weer vervolgen.
       </p>
 
       <h3>Vakkundig een Autosleutel Bijmaken in Rotterdam</h3>
@@ -21,7 +21,7 @@ export default function RotterdamSeoContent() {
 
       <h3>Geavanceerde Smart Keys en Keyless Go Systemen</h3>
       <p>
-        De moderne auto vertrouwt sterk op complexe elektronica. Smart keys en Keyless Entry systemen zijn de standaard geworden, maar vereisen wel specialistische kennis. Een foutief ingeleerde chip betekent dat uw motor domweg niet start. Onze monteurs in Rotterdam zijn getraind in het veilig programmeren en synchroniseren van deze hightech systemen, zodat uw voertuig optimaal beveiligd blijft.
+        De moderne auto vertrouwt sterk op complexe elektronica. Smart keys en Keyless Entry systemen zijn de standaard geworden, maar vereisen wel specialistische kennis. Een foutief ingeleerde chip betekent dat uw motor domweg niet start. Onze monteurs zijn getraind in het veilig programmeren en synchroniseren van deze hightech systemen, zodat uw voertuig optimaal beveiligd blijft.
       </p>
 
       <h3>Autosleutel of Contactslot Auto Vervangen in Rotterdam</h3>
@@ -33,8 +33,8 @@ export default function RotterdamSeoContent() {
       <ul>
         <li><strong>Volledig Mobiel:</strong> Onze servicebussen zijn uitgerust als hightech mobiele werkplaatsen. Alles gebeurt bij u op locatie.</li>
         <li><strong>Geen Sleepkosten:</strong> U bespaart direct de hoge kosten en het ongemak van een takeldienst.</li>
-        <li><strong>Vaste en Transparante Prijzen:</strong> U weet vooraf exact wat de kosten zijn—altijd scherper geprijsd dan de merkdealer.</li>
-        <li><strong>Lokale Expertise:</strong> Jarenlange ervaring met alle grote automerken in het veeleisende Rotterdamse stadsverkeer.</li>
+        <li><strong>Vaste en Transparante Prijzen:</strong> U weet vooraf exact wat de kosten zijn—vaak goedkoper dan de merkdealer.</li>
+        <li><strong>Ervaring:</strong> Jarenlange ervaring met alle grote automerken.</li>
       </ul>
       
       <p>

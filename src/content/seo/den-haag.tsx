@@ -21,7 +21,7 @@ export default function DenHaagSeoContent() {
 
       <h3>Programmeren van Moderne Smart Keys</h3>
       <p>
-        De hedendaagse autosleutel is een minicomputer. Met geavanceerde transponderchips (zoals ID48 of Hitag) en Keyless Go systemen, luistert de programmering nauw. Een fout in de communicatie met de ECU betekent dat de auto startblokkering actief blijft. Onze specialisten in Den Haag beschikken over de benodigde tokens en professionele diagnoseapparatuur om uw smart keys accuraat en veilig in te leren.
+        De hedendaagse autosleutel is een minicomputer. Met geavanceerde transponderchips (zoals ID48 of Hitag) en Keyless Go systemen, luistert de programmering nauw. Een fout in de communicatie met de ECU betekent dat de auto startblokkering actief blijft. Onze specialisten beschikken over de benodigde tokens en professionele diagnoseapparatuur om uw smart keys accuraat en veilig in te leren.
       </p>
 
       <h3>Reparatie van Autosleutels en Contactsloten</h3>

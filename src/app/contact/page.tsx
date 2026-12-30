@@ -97,7 +97,7 @@ export default function ContactPage() {
                 <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--navy-900)', letterSpacing: '-0.01em' }}>Neem Contact Op</h2>
               </div>
               <p style={{ color: 'var(--gray-600)', lineHeight: 1.6, marginBottom: '2.5rem', fontSize: '1.05rem' }}>
-                Autosleutel24 is de professionele autoslotenmaker. Vul het onderstaande formulier in en een van onze vertegenwoordigers helpt u zo snel mogelijk om uw sleutelprobleem op te lossen.
+                Autosleutel24 is de professionele autoslotenmaker. Vul het onderstaande formulier in en wij helpen u zo snel mogelijk om uw sleutelprobleem op te lossen.
               </p>
               
               <ContactForm />
@@ -114,7 +114,7 @@ export default function ContactPage() {
               <div style={{ background: 'var(--color-primary)', color: '#fff', padding: '2.5rem', borderRadius: '16px', boxShadow: '0 20px 40px rgba(13, 33, 55, 0.15)' }}>
                 <h3 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '1rem' }}>Direct Hulp Nodig?</h3>
                 <p style={{ color: 'rgba(255,255,255,0.9)', marginBottom: '2rem', lineHeight: 1.5, fontSize: '1.05rem' }}>
-                  Heeft u het nu direct nodig? Bel ons meteen of stuur een e-mail. Onze meldkamer staat 24/7 klaar om u verder te helpen.
+                  Heeft u het nu direct nodig? Bel ons meteen of stuur een e-mail. Wij zijn 24/7 telefonisch bereikbaar.
                 </p>
                 <div className={styles.buttonGroup}>
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.btnPrimary}>

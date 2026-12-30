@@ -119,7 +119,7 @@ export function KeyPriceTable({ where, heading, bare }: { where?: string; headin
         </div>
         <p style={{ color: 'var(--gray-500)', fontSize: '0.9rem', marginTop: '1rem' }}>
           Vanafprijzen, afhankelijk van merk, model en bouwjaar. U hoort de exacte prijs telefonisch
-          voordat wij vertrekken.{' '}
+          voordat wij vertrekken. Prijzen zijn inclusief 21% btw.{' '}
           <Link href="/prijzen" style={{ color: 'var(--orange-600)', fontWeight: 600 }}>
         Bekijk het volledige prijsoverzicht →
       </Link>

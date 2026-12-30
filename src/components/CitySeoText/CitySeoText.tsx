@@ -17,9 +17,9 @@ const introTemplates = [
 ];
 
 const bodyTemplates1 = [
-  (city: string) => `Onze mobiele werkplaatsen rijden dagelijks door ${city}. Ze zijn uitgerust met computergestuurde CNC-freesmachines en de modernste OBD-uitleesapparatuur. Hierdoor kunnen we niet alleen traditionele transpondersleutels, maar ook geavanceerde Smart Keys en Keyless Go-systemen moeiteloos programmeren. Of u nu op uw oprit staat, op uw werk of langs een drukke weg in ${city}, onze service gaat altijd door.`,
-  (city: string) => `Waar traditionele garages in ${city} vaak een wachttijd van weken hebben voor het bestellen van een originele autosleutel, doen wij dit direct uit voorraad. Onze monteurs in ${city} hebben toegang tot software van meer dan 59 automerken. Dit betekent dat wij de boordcomputer kunnen uitlezen, oude en verloren sleutels veilig uit het geheugen kunnen blokkeren, en ter plekke een compleet nieuwe sleutel voor u bijmaken of kopiëren.`,
-  (city: string) => `Het verliezen van uw laatste autosleutel (All Keys Lost) in ${city} is een stressvolle gebeurtenis. Wij nemen deze zorg volledig uit handen. Omdat wij niet werken met wegsleepdiensten of dure tussenpersonen, bent u bij ons vaak flink voordeliger uit. Onze ervaren technici zijn getraind om veilig de immobiliser of ECU van uw voertuig te bereiken, zelfs als de deuren geblokkeerd zijn met zogenaamde deadlocks.`
+  (city: string) => `Onze mobiele werkplaatsen komen ook in ${city}. Ze zijn uitgerust met computergestuurde CNC-freesmachines en de modernste OBD-uitleesapparatuur. Hierdoor kunnen we niet alleen traditionele transpondersleutels, maar ook geavanceerde Smart Keys en Keyless Go-systemen moeiteloos programmeren. Of u nu op uw oprit staat, op uw werk of langs een drukke weg in ${city}, onze service gaat altijd door.`,
+  (city: string) => `Waar traditionele garages in ${city} vaak een wachttijd van weken hebben voor het bestellen van een originele autosleutel, doen wij dit direct uit voorraad. Onze monteurs hebben toegang tot software van meer dan 59 automerken. Dit betekent dat wij de boordcomputer kunnen uitlezen, oude en verloren sleutels veilig uit het geheugen kunnen blokkeren, en ter plekke een compleet nieuwe sleutel voor u bijmaken of kopiëren.`,
+  (city: string) => `Het verliezen van uw laatste autosleutel (All Keys Lost) in ${city} is een stressvolle gebeurtenis. Wij nemen deze zorg volledig uit handen. Omdat uw auto niet weggesleept hoeft te worden, bent u bij ons vaak flink voordeliger uit. Onze ervaren technici zijn getraind om veilig de immobiliser of ECU van uw voertuig te bereiken, zelfs als de deuren geblokkeerd zijn met zogenaamde deadlocks.`
 ];
 
 const bodyTemplates2 = [
@@ -54,8 +54,8 @@ export default function CitySeoText({ cityName, travelTime }: CitySeoTextProps) 
       <h3>Kies voor Zekerheid in {cityName}</h3>
       <p>
         Wacht niet langer als uw sleutel kuren vertoont of als u een extra exemplaar nodig heeft. 
-        Onze lokale dekking in <strong>{cityName}</strong> garandeert snelle responstijden en 
-        professioneel vakmanschap. Bel direct <strong>{SITE_CONFIG.phone}</strong> voor een 
+        Wij komen ook in <strong>{cityName}</strong>. U hoort aan de telefoon hoe laat de monteur 
+        er kan zijn. Bel direct <strong>{SITE_CONFIG.phone}</strong> voor een 
         vrijblijvende prijsopgave of om meteen een spoedmonteur in te schakelen. 
         Uw mobiliteit is onze prioriteit.
       </p>

@@ -183,9 +183,9 @@ export default function OverOnsPage() {
           </p>
           <h3>Wie komt er bij u langs?</h3>
           <PartnerDisclosure style={{ margin: '0 0 1rem', fontSize: 'inherit', lineHeight: 'inherit', opacity: 1 }} />
-          <h3>Geen Tussenpersonen of Dure Callcenters</h3>
+          <h3>Geen Callcenter</h3>
           <p>
-            Wanneer u ons noodnummer belt, krijgt u geen callcenter aan de lijn, maar direct een deskundige monteur.
+            Wanneer u ons noodnummer belt, krijgt u geen callcenter aan de lijn: de hoofdtechnicus neemt zelf op.
           </p>
           <ul style={{ listStyleType: 'none', padding: 0, margin: 0, marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <li><strong>Direct Contact:</strong> Wij schatten uw situatie direct aan de telefoon in.</li>

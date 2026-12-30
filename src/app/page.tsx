@@ -207,7 +207,7 @@ export default function HomePage() {
               id: 'feature-2',
               icon: <Image src="/images/icon_map.webp" alt="Auto Op Slot? Schadevrij openen" width={90} height={90} style={{ borderRadius: '12px' }} />,
               title: 'Auto Op Slot? Schadevrij openen',
-              description: `Binnen ${SITE_CONFIG.responseTime} ter plaatse. Onze lokale monteur is altijd in de buurt.`,
+              description: `Binnen ${SITE_CONFIG.responseTime} ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
               linkText: 'Vind een monteur',
               linkUrl: '/contact'
             },
@@ -249,7 +249,7 @@ export default function HomePage() {
             alignItems: 'start'
           }}>
             <div>
-              <p className="section-eyebrow" style={{ color: 'var(--color-primary)' }}>LOKALE EXPERTISE &amp; VERTROUWEN</p>
+              <p className="section-eyebrow" style={{ color: 'var(--color-primary)' }}>ERVARING &amp; VERTROUWEN</p>
               <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 700, color: 'var(--navy-900)', marginBottom: '0.75rem', marginTop: '0.25rem' }}>
                 Ontmoet Berkan Acarol
               </h2>
@@ -267,7 +267,7 @@ export default function HomePage() {
                   <span style={{ color: '#10b981', fontWeight: 'bold' }}>✓</span> <span><strong>Ruime Ervaring:</strong> Jarenlange ervaring met alle automerken en systemen.</span>
                 </li>
                 <li style={{ marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ color: '#10b981', fontWeight: 'bold' }}>✓</span> <span><strong>Betrouwbaar &amp; Lokaal:</strong> Eerlijke, vooraf gecommuniceerde vaste prijzen zonder verrassingen.</span>
+                  <span style={{ color: '#10b981', fontWeight: 'bold' }}>✓</span> <span><strong>Betrouwbaar:</strong> Eerlijke, vooraf gecommuniceerde vaste prijzen zonder verrassingen.</span>
                 </li>
               </ul>
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
@@ -472,7 +472,7 @@ export default function HomePage() {
               Doordat wij direct bij u op locatie werken, bespaart u vaak <strong>flink</strong>
               ten opzichte van de merkdealer. U betaalt geen sleepkosten en geen dure showroomtarieven.
               Op elke nieuwe sleutel en reparatie geven wij standaard 12 maanden schriftelijke garantie.
-              Veel verzekeraars vergoeden onze factuur onder uw Beperkt Casco of Allrisk polis.
+              U krijgt een factuur die u bij uw eigen verzekeraar kunt indienen. Of u iets vergoed krijgt, hangt af van uw polis.
             </p>
           </div>
         </div>

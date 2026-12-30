@@ -349,7 +349,7 @@ export function getFaqForCity(cityName: string, arrival?: string | null): FaqIte
     },
     {
       q: `Autodeur openen in ${cityName} (sleutel in auto laten liggen), kunnen jullie helpen?`,
-      a: `Ja, als u uw sleutel in de auto heeft laten liggen in ${cityName} (buitengesloten), openen wij uw autodeur zonder schade. Onze monteurs in ${cityName} maken gebruik van specialistisch Lishi-lockpick gereedschap om het deurslot vakkundig te manipuleren, zonder krassen op de lak of schade aan de rubbers. Wij zijn 24/7 bereikbaar voor deze spoedservice.`,
+      a: `Ja, als u uw sleutel in de auto heeft laten liggen in ${cityName} (buitengesloten), openen wij uw autodeur zonder schade. Onze monteurs maken gebruik van specialistisch Lishi-lockpick gereedschap om het deurslot vakkundig te manipuleren, zonder krassen op de lak of schade aan de rubbers. Wij zijn 24/7 bereikbaar voor deze spoedservice.`,
     },
     {
       q: `Maken jullie ook autosleutels bij voor alle automerken in ${cityName}?`,

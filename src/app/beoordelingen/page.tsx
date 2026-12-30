@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'Autosleutel24 Reviews | 5,0★ Klantbeoordelingen',
   },
-  description: `Lees echte reviews van klanten over ${SITE_CONFIG.fullName}. Sleutel bijgemaakt of kwijt? Zie de beoordelingen op ons Google-bedrijfsprofiel.`,
+  description: `Lees de Google-reviews over ${SITE_CONFIG.fullName}. Sleutel bijgemaakt of kwijt? Zie de beoordelingen op ons Google-bedrijfsprofiel.`,
   alternates: { canonical: `${SITE_CONFIG.domain}/beoordelingen` },
 };
 

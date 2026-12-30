@@ -6,6 +6,7 @@ import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure'
 import { SITE_CONFIG, WHATSAPP_URL, isBtwConfigured } from '@/config/site.config';
 import { BRANDS } from '../../config/brands';
 import { BRAND_COUNT } from '@/config/brands';
+import { COMPANY } from '@/config/companies';
 import { ENGLISH_NAV, inDutch, type Lang } from '@/config/english';
 
 const diensten = [
@@ -128,6 +129,9 @@ function EnglishFooter() {
       <div className={styles.bottomBar}>
         <div className={styles.bottomInner}>
           <p>© {year} {SITE_CONFIG.fullName}. All rights reserved.</p>
+          <p style={{ fontSize: '0.8rem' }}>
+            {SITE_CONFIG.name} is a trade name of {COMPANY.name} · {COMPANY.address} (no shop, we come to you) · KvK {COMPANY.kvk}{isBtwConfigured() && <> · VAT {COMPANY.btw}</>}
+          </p>
           <p style={{ fontSize: '0.75rem', opacity: 0.75 }}>
             {SITE_CONFIG.name} is an independent specialist and is not affiliated with the car makes mentioned. Brand names and logos are the property of their respective manufacturers.
           </p>
@@ -303,6 +307,10 @@ export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
               </p>
             </div>
             <p>© {year} {SITE_CONFIG.fullName}. Alle rechten voorbehouden.</p>
+            {/* Legal identity on every page (art. 3:15d BW): name, address, KvK, btw. */}
+            <p style={{ fontSize: '0.8rem' }}>
+              {SITE_CONFIG.name} is een handelsnaam van {COMPANY.name} · {COMPANY.address} (geen winkel, wij komen naar u toe) · KvK {COMPANY.kvk}{isBtwConfigured() && <> · btw {COMPANY.btw}</>}
+            </p>
             {/* The car-brand logos and names describe which cars we work on; we are not a dealer. */}
             <p style={{ fontSize: '0.75rem', opacity: 0.75 }}>
               {SITE_CONFIG.name} is een onafhankelijke specialist en niet verbonden aan de genoemde automerken. Merknamen en logo&apos;s zijn eigendom van de betreffende fabrikanten.

@@ -48,6 +48,7 @@ const SeoComponents: Record<string, React.FC> = {
 import GoogleReviewsCta from '@/components/GoogleReviewsCta/GoogleReviewsCta';
 import { getBaseLocalBusinessSchema } from '@/utils/schema';
 import PartnerGarageMap from '@/components/PartnerGarageMap';
+import PartnerDisclosure from '@/components/PartnerDisclosure/PartnerDisclosure';
 import { partnerForCity, partnerMapsQuery } from '@/config/partnerLocations';
 
 // Haversine distance formula
@@ -376,6 +377,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                   Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
                   Alle merken, ter plaatse geprogrammeerd.
                 </p>
+                <PartnerDisclosure style={{ fontSize: '1rem', opacity: 1 }} />
               </div>
 
               <div className={styles.heroImageContent}>
@@ -409,6 +411,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                 Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
                 Alle merken, ter plaatse geprogrammeerd.
               </p>
+              <PartnerDisclosure style={{ fontSize: '1rem', opacity: 1 }} />
               <LeadCaptureForm city={city.city} phone={SITE_CONFIG.phone} />
             </div>
           </section>
@@ -424,7 +427,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                 id: 'feature-1',
                 icon: <Image src="/images/icon_van.webp" alt="Mobiele Service" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: '24/7 Mobiele Slotenmaker',
-                description: `Wij rijden als lokale mobiele slotenmaker direct naar uw locatie in ${city.city} om u zonder vertraging weer op weg te helpen.`,
+                description: `Wij rijden als mobiele autosleutelservice direct naar uw locatie in ${city.city} om u zonder vertraging weer op weg te helpen.`,
                 linkText: 'Meer over mobiele service',
                 linkUrl: '/diensten'
               },
@@ -432,7 +435,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                 id: 'feature-2',
                 icon: <Image src="/images/icon_map.webp" alt="Werkgebied" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: `Snel ter plaatse in ${city.city}`,
-                description: `Wij werken dagelijks in ${area1}, ${area2} en de rest van ${city.city}. Bel ons en u hoort meteen hoe snel een monteur bij u kan zijn.`,
+                description: `Wij komen in ${area1}, ${area2} en de rest van ${city.city}. Bel ons en u hoort meteen hoe snel een monteur bij u kan zijn.`,
                 linkText: 'Vind een monteur',
                 linkUrl: '/contact'
               },
@@ -488,10 +491,10 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
           <div className="container">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2rem', alignItems: 'center' }}>
               <div>
-                <p className="section-eyebrow" style={{ color: 'var(--color-primary)' }}>UW MONTEUR IN {city.city.toUpperCase()}</p>
+                <p className="section-eyebrow" style={{ color: 'var(--color-primary)' }}>AUTOSLEUTEL24 IN {city.city.toUpperCase()}</p>
                 <h2 style={{ fontSize: 'clamp(1.3rem, 2.5vw, 1.75rem)', fontWeight: 700, color: 'var(--navy-900)', marginBottom: '0.5rem', marginTop: '0.25rem' }}>Berkan Acarol — Hoofdtechnicus</h2>
                 <p style={{ color: 'var(--gray-700)', lineHeight: 1.6, marginBottom: '1rem', fontSize: '0.9rem' }}>
-                  Uw sleutelprobleem in {city.city} wordt persoonlijk opgelost door Berkan. Werkt met de Autel IM608 Pro&nbsp;II en AVDI Abrites — professionele apparatuur, maar zonder de wachttijd en de hoge kosten.
+                  Berkan is de hoofdtechnicus van Autosleutel24 en werkt met de Autel IM608 Pro&nbsp;II en AVDI Abrites — professionele apparatuur, maar zonder de wachttijd en de hoge kosten. Hij komt niet bij elke klus zelf: in {city.city} komt een van onze eigen monteurs of een aangesloten zelfstandige monteur.
                 </p>
                 <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem', fontSize: '0.875rem', color: 'var(--gray-700)', lineHeight: 1.7 }}>
                   <li style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.3rem' }}><span style={{ color: '#10b981', fontWeight: 'bold' }}>✓</span><span><strong>Autel IM608 Pro II &amp; AVDI Abrites</strong> — dealer-niveau apparatuur</span></li>
@@ -875,7 +878,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
               KLANTBEOORDELINGEN
             </p>
             <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1rem 0', borderBottom: '2px solid #f1f5f9', paddingBottom: '0.75rem' }}>
-              Wat zeggen klanten in {city.city} over Autosleutel24?
+              Wat zeggen klanten over Autosleutel24?
             </h2>
             <GoogleReviewsCta />
           </div>

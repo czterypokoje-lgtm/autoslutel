@@ -386,7 +386,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 id: 'feature-2',
                 icon: <Image src="/images/icon_map.webp" alt="Lokaal in de buurt" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: 'Auto Op Slot? Schadevrij openen',
-                description: `Binnen ${SITE_CONFIG.responseTime} minuten ter plaatse. Onze lokale monteur is altijd in de buurt.`,
+                description: `Binnen ${SITE_CONFIG.responseTime} minuten ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
                 linkText: 'Vind een monteur',
                 linkUrl: '/contact'
               },

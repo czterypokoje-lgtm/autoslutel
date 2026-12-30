@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site.config';
 import { VAT_RATE } from '@/lib/catalog';
 import CompanyIdentity from '@/components/CompanyIdentity/CompanyIdentity';
+import { COMPANY } from '@/config/companies';
 
 /**
  * Algemene voorwaarden.
@@ -75,6 +76,12 @@ export default function TermsPage() {
           De opdracht komt tot stand zodra wij uw afspraak bevestigen. Bleek de eerder genoemde
           prijs door een kennelijke fout verkeerd, dan laten wij dat vóór aanvang van het werk
           weten; u bent dan niet aan die foutieve prijs gehouden.
+        </p>
+        {/* Owner, 26 Dec 2026: the contract is sometimes with us, sometimes with the partner. Wording still to be checked by the lawyer. */}
+        <p style={p}>
+          U sluit de overeenkomst met {COMPANY.name} ({SITE_CONFIG.fullName}), of met het
+          zelfstandige partnerbedrijf dat de klus bij u uitvoert. Welk bedrijf dat is, hoort u
+          van ons vóór het bezoek; van dat bedrijf krijgt u ook de factuur.
         </p>
 
         <h2 style={h2}>5. Garantie en conformiteit</h2>

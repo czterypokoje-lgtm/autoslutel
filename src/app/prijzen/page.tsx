@@ -259,7 +259,7 @@ export default function PrijzenPage() {
             </tbody>
           </table>
         </div>
-        <p className={styles.tableNote}>* Vanafprijzen voor diensten binnen Nederland. Exacte prijs na telefonische diagnose.</p>
+        <p className={styles.tableNote}>* Vanafprijzen voor diensten binnen Nederland, inclusief 21% btw en voorrijden. Exacte prijs na telefonische diagnose.</p>
 
         {/* Trust Gallery: Onze Mobiele Werkplaats & Apparatuur */}
         <div className={styles.trustSection}>
