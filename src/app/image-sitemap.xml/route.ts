@@ -147,11 +147,6 @@ const BLOG_IMAGES = [
     caption: 'Autosleutelspecialist aan het werk in Utrecht',
   },
   {
-    url: '/images/blog/autosleutel_kwijt_wat_nu_stappenplan.webp',
-    title: 'Autosleutel Kwijt — Stappenplan Utrecht',
-    caption: 'Stappenplan: wat te doen als u uw autosleutel kwijt bent in Utrecht',
-  },
-  {
     url: '/images/blog/sleutel_bijmaken_auto_mobiele_service.webp',
     title: 'Autosleutel Bijmaken Mobiele Service',
     caption: 'Mobiele autosleutel bijmaken service — Autosleutel24 bij u thuis of op kantoor',
