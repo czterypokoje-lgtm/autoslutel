@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { CITIES } from '@/config/cities';
 import { isNoindexCity } from '@/config/thinPages';
 import { cityPath } from '@/config/cityUrls';
+import { CITY_HERO_ALT } from '@/config/cityHeroAlt';
 import { KeyPriceTable, WatHeeftUNodig } from '@/components/KeyFacts/KeyFacts';
 import { ARRIVAL, ARRIVAL_TITLE } from '@/config/arrival';
 import { SERVICE_REGIONS } from '@/config/regions';
@@ -383,9 +384,12 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
               <div className={styles.heroImageContent}>
                 <Image 
                   src={`/images/autosleutel-bijmaken-${city.slug}${heroImageExt}`}
-                  alt={`Autosleutel bijmaken ${city.city} - 24/7 service op locatie`}
+                  alt={CITY_HERO_ALT[city.slug] ?? `Autosleutel bijmaken ${city.city} - 24/7 service op locatie`}
                   width={800}
                   height={450}
+                  // Full width up to the two-column layout, then one grid column.
+                  sizes="(max-width: 992px) 100vw, 600px"
+                  quality={85}
                   style={{ width: '100%', height: 'auto', borderRadius: '12px' }}
                   priority
                   fetchPriority="high"

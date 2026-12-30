@@ -150,6 +150,12 @@ const nextConfig: NextConfig = {
     '/en/car-key-lost': ['./public/**/*'],
   },
   images: {
+    /*
+     * Next 16 only serves the qualities listed here and rounds anything else
+     * to the nearest one, so the hero's quality={80} was silently served at
+     * 75. 85 is for the hero photographs; everything else stays at 75.
+     */
+    qualities: [75, 85],
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

@@ -144,7 +144,7 @@ export default function HomePage() {
               height={450}
               style={{ width: '100%', height: 'auto', borderRadius: '12px', objectFit: 'cover' }}
               priority
-              quality={80}
+              quality={85}
               sizes="(max-width: 992px) 100vw, 50vw"
             />
             <script id="hero-image-gps" type="application/ld+json" dangerouslySetInnerHTML={{
