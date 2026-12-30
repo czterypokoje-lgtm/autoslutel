@@ -45,9 +45,15 @@ const CORE_IMAGES = [
   },
   {
     url: '/images/seo/auto_sleutel_utrecht_24uur_workshop.webp',
-    title: 'Autosleutel Werkplaats Utrecht 24 Uur',
-    caption: 'Professionele autosleutel werkplaats van Autosleutel24 in Utrecht — 24/7 open',
-    geo_location: 'Utrecht, Nederland',
+    /*
+     * Not listed on any page. It used to say "werkplaats in Utrecht — 24/7
+     * open", and there is no workshop that customers can visit (owner,
+     * 30 Dec 2026). The entry stays only because the pages below pick images
+     * by position in this list; removing it would shift every later one.
+     */
+    title: 'Werkbank voor autosleutelreparatie',
+    caption: 'Werkbank met soldeerstation en microscoop voor reparatie van autosleutels',
+    geo_location: 'Nederland',
   },
   {
     url: '/images/seo/autosleutel_bijmaken_utrecht_car_keys.webp',
@@ -206,7 +212,7 @@ const PAGE_ENTRIES = [
   {
     loc: `${BASE}/over-ons`,
     images: [
-      CORE_IMAGES[5], CORE_IMAGES[11], CORE_IMAGES[14], CORE_IMAGES[17], CORE_IMAGES[18],
+      CORE_IMAGES[11], CORE_IMAGES[14], CORE_IMAGES[17], CORE_IMAGES[18],
     ],
   },
   {
