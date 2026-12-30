@@ -18,9 +18,7 @@ export interface GalleryProject {
 
 export const REAL_GALLERY_PROJECTS: GalleryProject[] = [
   /*
-   * Real job photographs only (25 Oct 2026): the eight staged city images
-   * (Breda, Gouda, Zaandam, ...) are out, the 15 job photos in
-   * public/images/gallery that were never listed are in.
+   * Job photographs from public/images/gallery.
    */
   {
     id: 56,

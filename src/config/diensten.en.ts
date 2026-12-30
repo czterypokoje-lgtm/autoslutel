@@ -20,7 +20,7 @@ export const DIENSTEN_EN: Service[] = [
     metaTitle: 'Lost All Your Car Keys? | AKL Specialist on Location | 24/7',
     metaDesc:
       'Lost all your car keys? Don’t have your car towed to the dealer! We make new keys on location. Programming included. Call now!',
-    h1: 'Lost Your Car Key? On Site Within 30–60 Min',
+    h1: 'Lost Your Car Key? Usually On Site Within 30–60 Min',
     intro:
       'Lost all your keys? No tow truck needed — we program new keys at your car, on location, today.',
     system: 'All Keys Lost (AKL) bypass software, EEPROM programming, MCU data reading, OBD key writing',

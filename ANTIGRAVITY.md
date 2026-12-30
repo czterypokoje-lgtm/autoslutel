@@ -66,13 +66,10 @@ The diff already says what.
 
 **1. Nothing on a page may claim something we cannot show is true.**
 
-This site had invented reviews, invented reference prices, "Top seller" badges
-on 944 products, "OEM quality" seals over an aftermarket catalogue, blog posts
-by people who do not exist, and a pre-ticked €6.95 warranty plan nobody sells.
-All removed. Do not reintroduce any of it, in any form, for any reason —
-including "placeholder for now". Two Dutch statutes this keeps meeting:
-**BW 6:193c** (misleading commercial practice) and **BW 6:230j** (no
-pre-ticked paid extras).
+Reviews, prices, badges, quality seals and author names come from real data
+only: the Google profile, the price list and the people who do the work. No
+placeholders. The rules this serves: **BW 6:193c** (misleading commercial
+practice) and **BW 6:230j** (no pre-ticked paid extras).
 
 If a component needs a number you do not have, render nothing and say so in
 the code comment. An empty state is a finished state.

@@ -72,7 +72,7 @@ export default function BlogPage() {
           </p>
           <h3>Direct Hulp Nodig bij een Defecte of Verloren Autosleutel?</h3>
           <p>
-            Heeft u na het lezen van onze artikelen direct advies of een nieuwe sleutel op locatie nodig? Onze mobiele servicewagens zijn 24 uur per dag, 7 dagen per week operationeel in heel Nederland. Wij garanderen een schadevrije opening en programmeren ter plaatse een nieuwe sleutel met 12 maanden schriftelijke garantie.
+            Heeft u na het lezen van onze artikelen direct advies of een nieuwe sleutel op locatie nodig? Onze mobiele servicewagens zijn 24 uur per dag, 7 dagen per week operationeel in ons werkgebied. Wij garanderen een schadevrije opening en programmeren ter plaatse een nieuwe sleutel met 12 maanden schriftelijke garantie.
           </p>
         </div>
       </div>

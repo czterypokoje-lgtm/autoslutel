@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { CITIES } from '@/config/cities';
+import { isNoindexCity } from '@/config/thinPages';
 
 export default function HomeActionBanners() {
   return (
@@ -25,11 +26,11 @@ export default function HomeActionBanners() {
                   <line x1="15" y1="6" x2="15" y2="21"></line>
                 </svg>
                 <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', background: '#fff', padding: '0.25rem 0.5rem', borderRadius: '4px', fontWeight: 900, color: '#4d7c0f', fontSize: '1.5rem', whiteSpace: 'nowrap' }}>
-                  {CITIES.length}+
+                  {CITIES.filter((c) => !isNoindexCity(c.slug)).length}
                 </div>
               </div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginTop: '1rem', color: '#1a1a1a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Regio&apos;s<br/>in Nederland
+                Steden<br/>in ons werkgebied
               </h3>
             </div>
             <Link href="/steden" style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1a1a1a', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>

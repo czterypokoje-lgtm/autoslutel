@@ -37,12 +37,6 @@ const groups = [
     href: `/regio/${r.slug}`,
     filter: (c: typeof CITIES[0]) => c.region === r.name,
   })),
-  // Outside the provinces we serve. The pages exist but are kept out of the index.
-  {
-    title: 'Overige regio\'s',
-    href: undefined as string | undefined,
-    filter: (c: typeof CITIES[0]) => !SERVICE_REGIONS.some((r) => r.name === c.region),
-  },
 ];
 
 export default function Steden() {
@@ -88,7 +82,7 @@ export default function Steden() {
       <script id="steden-bc" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <section style={{ background:'linear-gradient(160deg, var(--navy-900), var(--navy-800))', padding:'4rem 2rem', textAlign:'center' }}>
         <p style={{ fontSize:'0.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.12em', color:'var(--orange-400)', marginBottom:'0.75rem' }}>SERVICEDEKKING</p>
-        <h1 style={{ color:'#fff', marginBottom:'1rem' }}>Alle Steden — {CITIES.length} Locaties</h1>
+        <h1 style={{ color:'#fff', marginBottom:'1rem' }}>Alle Steden — {listed.length} Locaties</h1>
         <p style={{ color:'rgba(255,255,255,0.7)', fontSize:'1rem', maxWidth:580, margin:'0 auto' }}>
           Mobiele autosleutelservice in Utrecht, Zuid-Holland, Noord-Holland, Gelderland en Flevoland: de hele Randstad en Gelderland. Kies uw provincie of stad.
         </p>
@@ -136,9 +130,9 @@ export default function Steden() {
 
         {/* ── COMPREHENSIVE STEDEN SEO GUIDE ARTICLE ── */}
         <div className="seo-article-block" style={{ marginTop: '3rem', marginBottom: '3rem' }}>
-          <h2>Mobiele Autosleutel Service in Heel Nederland — Een Monteur bij U in de Regio</h2>
+          <h2>Mobiele Autosleutel Service in de Randstad, Gelderland en Flevoland — Een Monteur bij U in de Regio</h2>
           <p>
-            Met een netwerk van aangesloten autosleutelspecialisten bedient <strong>{SITE_CONFIG.name}</strong> meer dan {CITIES.length} steden en gemeenten, van de Randstad en Midden-Nederland tot Gelderland, Noord-Brabant en Limburg. Elke regio heeft zijn eigen monteur, en op elke stadspagina staat wie dat is. Of u nu bent buitengesloten in het centrum van Amsterdam, met een kapotte autosleutel staat in Utrecht, of met spoed een nieuwe sleutel wilt laten inleren in Hilversum, Amstelveen of Almere: onze volledig ingerichte mobiele werkplaatsen komen 24 uur per dag, 7 dagen per week rechtstreeks naar uw locatie.
+            Met een netwerk van aangesloten autosleutelspecialisten bedient <strong>{SITE_CONFIG.name}</strong> {listed.length} steden en gemeenten in Utrecht, Noord-Holland, Zuid-Holland, Gelderland en Flevoland. Of u nu bent buitengesloten in het centrum van Amsterdam, met een kapotte autosleutel staat in Utrecht, of met spoed een nieuwe sleutel wilt laten inleren in Hilversum, Amstelveen of Almere: onze volledig ingerichte mobiele werkplaatsen komen 24 uur per dag, 7 dagen per week rechtstreeks naar uw locatie.
           </p>
           <h3>Geen Takel- of Sleepkosten Meer</h3>
           <p>
@@ -154,7 +148,7 @@ export default function Steden() {
           </p>
           <h3>12 Maanden Garantie en Verzekeringsvergoeding per Stad</h3>
           <p>
-            In welke stad u zich ook bevindt: u betaalt vooraf altijd een vaste, transparante prijs zonder verrassingen achteraf. Op al onze geleverde sleutels, smart keys en reparaties verlenen wij standaard 12 maanden schriftelijke garantie. Veel verzekeringsmaatschappijen vergoeden onze werkzaamheden onder uw Beperkt Casco of Allrisk autoverzekering.
+            In welke stad u zich ook bevindt: u betaalt vooraf altijd een vaste, transparante prijs zonder verrassingen achteraf. Op al onze geleverde sleutels, smart keys en reparaties verlenen wij standaard 12 maanden schriftelijke garantie. U krijgt een factuur die u bij uw eigen verzekeraar kunt indienen. Of u iets vergoed krijgt, hangt af van uw polis.
           </p>
         </div>
       </div>

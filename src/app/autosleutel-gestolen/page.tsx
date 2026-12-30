@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
+import { serviceRegionNodes } from '@/utils/schema';
 import SplitHero from '@/components/SplitHero/SplitHero';
 import HeroQuickFacts from '@/components/HeroQuickFacts/HeroQuickFacts';
 import VehicleWizard from '@/components/VehicleWizard/VehicleWizard';
@@ -30,7 +31,7 @@ import { cityPath } from '@/config/cityUrls';
 
 export const metadata: Metadata = {
   title: { absolute: 'Autosleutel Gestolen? Direct Blokkeren en Nieuwe Sleutel' },
-  description: `Autosleutel gestolen? De dief kan uw auto starten. Wij wissen de gestolen sleutel uit de auto en maken ter plaatse een nieuwe. Binnen 30-60 min bij u, 24/7.`,
+  description: `Autosleutel gestolen? De dief kan uw auto starten. Wij wissen de gestolen sleutel uit de auto en maken ter plaatse een nieuwe. Meestal binnen 30-60 min bij u, 24/7.`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}/autosleutel-gestolen`,
     languages: {
@@ -116,7 +117,7 @@ export default function AutosleutelGestolen() {
     name: 'Autosleutel gestolen — blokkeren en vervangen op locatie',
     serviceType: 'Gestolen autosleutel uit de startonderbreker wissen en vervangen',
     provider: { '@id': `${SITE_CONFIG.domain}/#localbusiness` },
-    areaServed: { '@type': 'Country', name: 'Nederland' },
+    areaServed: serviceRegionNodes(),
     availableChannel: {
       '@type': 'ServiceChannel',
       servicePhone: SITE_CONFIG.phoneTel,

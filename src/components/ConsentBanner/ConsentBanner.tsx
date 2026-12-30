@@ -64,9 +64,7 @@ export default function ConsentBanner() {
    * A way to get the banner out of the way while testing on a phone.
    *
    * Set NEXT_PUBLIC_HIDE_CONSENT=1 in .env.local. It is checked together with
-   * NODE_ENV, so it cannot silently switch the banner off on the live site —
-   * running without a consent banner is not a styling choice, it is a breach
-   * of the Telecommunicatiewet art. 11.7a.
+   * NODE_ENV, so it cannot switch the banner off on the live site.
    */
   const hiddenForDev =
     process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_HIDE_CONSENT === '1';

@@ -30,7 +30,7 @@ const REGIONS = Array.from(new Set(CITIES.map((c) => c.region))).sort();
 
 export const metadata: Metadata = {
   title: { absolute: 'Autosleutel Bijmaken in de Buurt | Wij Komen Naar U Toe' },
-  description: `Autosleutel bijmaken in de buurt? Onze monteur is binnen 30-60 min bij u in Utrecht, de Randstad en Gelderland en maakt de sleutel ter plaatse. Bel direct.`,
+  description: `Autosleutel bijmaken in de buurt? Onze monteur is meestal binnen 30-60 min bij u in Utrecht, de Randstad en Gelderland en maakt de sleutel ter plaatse. Bel direct.`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}/autosleutel-bijmaken-in-de-buurt`,
     languages: {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     url: `${SITE_CONFIG.domain}/autosleutel-bijmaken-in-de-buurt`,
     title: 'Autosleutel Bijmaken in de Buurt | Wij Komen Naar U Toe',
     description:
-      'Autosleutel bijmaken in de buurt? Onze monteur komt naar uw locatie en maakt de sleutel ter plaatse. 24/7 in heel Nederland.',
+      'Autosleutel bijmaken in de buurt? Onze monteur komt naar uw locatie en maakt de sleutel ter plaatse. 24/7 in ons werkgebied.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Autosleutel bijmaken in de buurt — Autosleutel24' }],
   },
 };

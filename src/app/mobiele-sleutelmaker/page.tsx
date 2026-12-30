@@ -30,7 +30,7 @@ import { cityPath } from '@/config/cityUrls';
 
 export const metadata: Metadata = {
   title: { absolute: 'Mobiele Sleutelmaker voor Auto’s | Komt Naar U Toe' },
-  description: `Mobiele sleutelmaker of slotenmaker nodig voor uw auto? Wij komen naar uw locatie, openen schadevrij en maken sleutels ter plaatse. Binnen 30-60 min bij u.`,
+  description: `Mobiele sleutelmaker of slotenmaker nodig voor uw auto? Wij komen naar uw locatie, openen schadevrij en maken sleutels ter plaatse. Meestal binnen 30-60 min bij u.`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}/mobiele-sleutelmaker`,
     languages: {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     url: `${SITE_CONFIG.domain}/mobiele-sleutelmaker`,
     title: 'Mobiele Sleutelmaker voor Auto’s | Komt Naar U Toe',
     description:
-      'Mobiele sleutelmaker voor auto’s: wij komen naar uw locatie, openen schadevrij en maken sleutels ter plaatse. 24/7 in heel Nederland.',
+      'Mobiele sleutelmaker voor auto’s: wij komen naar uw locatie, openen schadevrij en maken sleutels ter plaatse. 24/7 in ons werkgebied.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Mobiele sleutelmaker — Autosleutel24' }],
   },
 };
@@ -63,7 +63,7 @@ const faqItems = [
   },
   {
     q: 'Hoe weet ik of jullie bij mij in de buurt komen?',
-    a: 'Wij werken in een groeiend netwerk van vaste technici door heel Nederland. Bel of app met uw postcode, dan hoort u direct wie uw regio doet en wanneer hij er kan zijn. Op de stedenpagina staat waar wij vandaag actief zijn.',
+    a: 'Wij werken met vaste technici in Utrecht, Noord-Holland, Zuid-Holland, Gelderland en Flevoland. Bel of app met uw postcode, dan hoort u direct of wij bij u komen en wanneer de monteur er kan zijn. Op de stedenpagina staat waar wij actief zijn.',
   },
   {
     q: 'Zijn jullie ook ’s nachts en in het weekend bereikbaar?',

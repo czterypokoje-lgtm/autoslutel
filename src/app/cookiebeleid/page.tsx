@@ -14,12 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Replaces the iubenda-hosted cookie policy, which returned 404.
- *
- * The list below describes what the site actually loads. The previous policy
- * claimed only "analytische cookies (Google Analytics 4, geanonimiseerd)"
- * while Google Ads, DoubleClick and Microsoft Clarity session recording were
- * also running — stating that inaccurately is itself a breach.
+ * The cookie policy. The list below describes what the site actually loads.
  *
  * One row per party and purpose, not per cookie name: the AP asks for the
  * kinds of cookies, the purpose, who receives data and how long it stays.

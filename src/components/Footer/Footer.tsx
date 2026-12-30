@@ -88,7 +88,7 @@ function EnglishFooter() {
               style={{ height: '42px', width: 'auto', display: 'block' }}
             />
           </div>
-          <p className={styles.footerDesc}>Mobile car key specialist for all makes: car key lost, broken or a spare key, and cars opened without damage. On site within 30-60 min, 24/7. We come to you in Amsterdam, Utrecht, Almere, The Hague, Rotterdam, Arnhem, Amersfoort, Hilversum, Nijmegen and Apeldoorn, and throughout the provinces of Utrecht, North Holland, South Holland, Gelderland and Flevoland.</p>
+          <p className={styles.footerDesc}>Mobile car key specialist for all makes: car key lost, broken or a spare key, and cars opened without damage. Usually on site within 30-60 min, 24/7. We come to you in Amsterdam, Utrecht, Almere, The Hague, Rotterdam, Arnhem, Amersfoort, Hilversum, Nijmegen and Apeldoorn, and throughout the provinces of Utrecht, North Holland, South Holland, Gelderland and Flevoland.</p>
           <div className={styles.footerBadges}>
             <span>KVK: {SITE_CONFIG.kvk}</span>
             {isBtwConfigured() && <span>VAT: {SITE_CONFIG.btw}</span>}
@@ -168,7 +168,7 @@ export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
                 style={{ height: '42px', width: 'auto', display: 'block' }}
               />
             </div>
-            <p className={styles.footerDesc}>Mobiele autosleutelspecialist voor alle merken: autosleutel kwijt, kapot of bijmaken, en auto open zonder schade. Binnen 30-60 min ter plaatse, 24/7. Wij komen naar u toe in <Link href="/autosleutel-bijmaken-amsterdam" className={styles.seoLink}>Amsterdam</Link>, <Link href="/autosleutel-bijmaken-utrecht" className={styles.seoLink}>Utrecht</Link>, <Link href="/autosleutel-bijmaken-almere" className={styles.seoLink}>Almere</Link>, <Link href="/steden/den-haag" className={styles.seoLink}>Den Haag</Link>, <Link href="/steden/rotterdam" className={styles.seoLink}>Rotterdam</Link>, <Link href="/steden/arnhem" className={styles.seoLink}>Arnhem</Link>, <Link href="/steden/amersfoort" className={styles.seoLink}>Amersfoort</Link>, <Link href="/steden/hilversum" className={styles.seoLink}>Hilversum</Link>, <Link href="/steden/nijmegen" className={styles.seoLink}>Nijmegen</Link> en <Link href="/steden/apeldoorn" className={styles.seoLink}>Apeldoorn</Link>, en in heel <Link href="/regio/utrecht" className={styles.seoLink}>Utrecht</Link>, <Link href="/regio/noord-holland" className={styles.seoLink}>Noord-Holland</Link>, <Link href="/regio/zuid-holland" className={styles.seoLink}>Zuid-Holland</Link>, <Link href="/regio/gelderland" className={styles.seoLink}>Gelderland</Link> en <Link href="/regio/flevoland" className={styles.seoLink}>Flevoland</Link>.</p>
+            <p className={styles.footerDesc}>Mobiele autosleutelspecialist voor alle merken: autosleutel kwijt, kapot of bijmaken, en auto open zonder schade. Meestal binnen 30-60 min ter plaatse, 24/7. Wij komen naar u toe in <Link href="/autosleutel-bijmaken-amsterdam" className={styles.seoLink}>Amsterdam</Link>, <Link href="/autosleutel-bijmaken-utrecht" className={styles.seoLink}>Utrecht</Link>, <Link href="/autosleutel-bijmaken-almere" className={styles.seoLink}>Almere</Link>, <Link href="/steden/den-haag" className={styles.seoLink}>Den Haag</Link>, <Link href="/steden/rotterdam" className={styles.seoLink}>Rotterdam</Link>, <Link href="/steden/arnhem" className={styles.seoLink}>Arnhem</Link>, <Link href="/steden/amersfoort" className={styles.seoLink}>Amersfoort</Link>, <Link href="/steden/hilversum" className={styles.seoLink}>Hilversum</Link>, <Link href="/steden/nijmegen" className={styles.seoLink}>Nijmegen</Link> en <Link href="/steden/apeldoorn" className={styles.seoLink}>Apeldoorn</Link>, en in heel <Link href="/regio/utrecht" className={styles.seoLink}>Utrecht</Link>, <Link href="/regio/noord-holland" className={styles.seoLink}>Noord-Holland</Link>, <Link href="/regio/zuid-holland" className={styles.seoLink}>Zuid-Holland</Link>, <Link href="/regio/gelderland" className={styles.seoLink}>Gelderland</Link> en <Link href="/regio/flevoland" className={styles.seoLink}>Flevoland</Link>.</p>
             <div className={styles.footerBadges}>
               <span>KVK: {SITE_CONFIG.kvk}</span>
               {isBtwConfigured() && <span>BTW: {SITE_CONFIG.btw}</span>}
@@ -176,20 +176,6 @@ export default function Footer({ lang = 'nl' }: { lang?: Lang } = {}) {
               <span>12 mnd garantie</span>
             </div>
             <div style={{ marginTop: '1.25rem', marginBottom: '1.5rem' }}>
-              <a
-                href={SITE_CONFIG.social.marktplaats}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: 'inline-block', textDecoration: 'none' }}
-              >
-                <Image
-                  src="/images/seo/marktplaats-autosleutel24-verifieerd.webp"
-                  alt="Autosleutel24 op Marktplaats - Geverifieerde verkoper"
-                  width={200}
-                  height={60}
-                  style={{ height: '60px', width: 'auto', display: 'block', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.12)' }}
-                />
-              </a>
               <div className={styles.googleBtnWrapper}>
                 <div {...{ 'google-add-preferred-source-btn': 'true' }} data-theme="dark" data-lang="nl" style={{ width: '100%' }}></div>
               </div>

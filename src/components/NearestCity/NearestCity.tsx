@@ -70,7 +70,7 @@ export default function NearestCity() {
       ) : (
         <>
           <p className={styles.lead}>
-            Wij werken door heel Nederland met vaste technici per regio. Laat uw browser uw locatie
+            Wij werken met vaste technici per regio in Utrecht, Noord-Holland, Zuid-Holland, Gelderland en Flevoland. Laat uw browser uw locatie
             doorgeven, dan ziet u meteen welk servicegebied het dichtstbij is.
           </p>
           <div className={styles.actions}>

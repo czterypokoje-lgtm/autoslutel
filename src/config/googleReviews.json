@@ -1,0 +1,44 @@
+{
+  "placeId": "ChIJI-pdtuZvxkcR85rJJmLauNc",
+  "source": "profile",
+  "fetchedAt": "2026-12-30T00:00:00.000Z",
+  "rating": 4.6,
+  "count": 23,
+  "reviews": [
+    {
+      "name": "Manuel Freitas",
+      "rating": 5,
+      "language": "en",
+      "publishedAt": null,
+      "text": "I’m Portuguese, I come to ADE, I get robbed , key cars everything.  I know it was a service and I pay for it , but still u really save me. What a fast service.  I was all alone from Saturday night at 23 am when everything happend. And thanks your service I could go back on the road to get to my family. Thanks for the honesty and lovely service.\nSucess for your company."
+    },
+    {
+      "name": "Kevin Huijting",
+      "rating": 4,
+      "language": "nl",
+      "publishedAt": null,
+      "text": "Contactslot volkswagen defect, vakkundig gerepareerd. Zelfde dag nog geregeld !!\nBedankt voor de snelle service"
+    },
+    {
+      "name": "Boris Sala",
+      "rating": 5,
+      "language": "nl",
+      "publishedAt": null,
+      "text": "Echt gewoon geweldig. Service voor de deur door een bijzonder aardige en kundige monteur. DEZELFDE DAG en voor een prijs die niet te verslaan is. Volkswagen ID3 met ingewikkelde techniek....geen probleem. Precies dezelfde Volkswagen sleutel perfect geregeld. Niet twijfelen, DOEN!"
+    },
+    {
+      "name": "Stijn Van Arkel",
+      "rating": 5,
+      "language": "nl",
+      "publishedAt": null,
+      "text": "De monteur kwam netjes bij mij op locatie en heeft binnen één uur twee nieuwe autosleutels ingeleerd op de auto. Alles werkte direct en de service was snel en professioneel.\n\nDaarnaast was de monteur erg vriendelijk en nam hij de tijd om alles netjes uit te leggen."
+    },
+    {
+      "name": "Roy",
+      "rating": 5,
+      "language": "en",
+      "publishedAt": null,
+      "text": "Exceptional service and a great company. Was a little bit starteld at first by talking to a only English speaking owner, but they came as promised very late at night and helped us make our car save again. Were fast and nice too. Great service."
+    }
+  ]
+}

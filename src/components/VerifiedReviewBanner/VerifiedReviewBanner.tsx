@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from './VerifiedReviewBanner.module.css';
-import { REVIEWS, reviewSource, reviewWhen } from '../GoogleReviewsCta/GoogleReviewsCta';
+import { REVIEWS, Stars, reviewSource, reviewWhen } from '../GoogleReviewsCta/GoogleReviewsCta';
 import { SITE_CONFIG } from '@/config/site.config';
 import type { Lang } from '@/config/english';
 
@@ -11,35 +11,18 @@ export interface BannerReview {
   meta: string;
   /** The review, quoted as written. */
   text: string;
+  /** Stars this reviewer gave. */
+  rating?: number;
 }
 
-/**
- * The review shown when a page does not name one of its own.
- *
- * Taken from REVIEWS — the same array transcribed from the Google Business
- * Profile that /beoordelingen renders — and not written here. The default
- * used to be a "Sanne V., Local Guide • 12 reviews" who appears nowhere on
- * that profile: placeholder copy that arrived with a contact-page redesign
- * (d6d3c4a) and survived the fabricated-review cleanup in 5c54b6e, because
- * that cleanup went through GoogleReviewsCta and this is a different
- * component. No caller passes a review, so she was on the home page, /contact,
- * /diensten and all nineteen service pages.
- *
- * NOTE FOR WHOEVER ADDS THE NEXT ONE: these must be real reviews, quoted from
- * the profile. A service page showing an invented testimonial is a misleading
- * commercial practice under BW 6:193c, and it is the kind of thing that costs
- * a Google Business Profile its reviews outright. If there is no real review
- * about a given service yet, leave the page on this default rather than
- * writing one that fits.
- *
- * Reviews Google itself truncates with "…" are quoted only up to their last
- * complete sentence (see completeSentences): a quote that stops mid-sentence
- * misrepresents what the person wrote.
- */
 /*
- * Google cuts long reviews with "…". Quote only the complete sentences before the
- * cut: a quote that stops mid-sentence misrepresents what the person wrote, but the
- * first sentence or two of a review, quoted whole, is an honest excerpt.
+ * The review shown when a page does not name one of its own: the first review
+ * in Google's order, in the page's language, that gave four or five stars.
+ * It comes from the Google Business Profile (src/config/googleReviews.ts) and
+ * is never written here. The overall score next to it is the real one.
+ *
+ * Long reviews are quoted only up to their last complete sentence when Google
+ * cut them with "…": a quote that stops mid-sentence misrepresents the writer.
  */
 function completeSentences(text: string): string | null {
   if (!text.includes('…')) return text;
@@ -48,29 +31,17 @@ function completeSentences(text: string): string | null {
   return m ? m[1].trim() : null;
 }
 
-/** A real review from REVIEWS, by the reviewer's name, in the shape the banner takes. */
-export function bannerReviewFor(name: string, lang: Lang = 'nl'): BannerReview | undefined {
-  const r = REVIEWS.find((review) => review.name === name);
-  const text = r ? completeSentences(r.text) : null;
-  return r && text ? { name: r.name, meta: `Google · ${reviewWhen(r.when, lang)}`, text } : undefined;
+function toBanner(r: (typeof REVIEWS)[number], lang: Lang): BannerReview | undefined {
+  const text = completeSentences(r.text);
+  if (!text) return undefined;
+  return { name: r.name, meta: ['Google', reviewWhen(r.publishedAt, lang)].filter(Boolean).join(' · '), text, rating: r.rating };
 }
 
-/*
- * The default is a Dutch review, on every page that does not name its own: the person
- * reading this is a Dutch customer in a hurry. The first Dutch one is Stijn's, which
- * Google truncates, so it is quoted up to its last complete sentence.
- */
-const DEFAULT_REVIEW: BannerReview =
-  bannerReviewFor('Stijn Van Arkel') ??
-  bannerReviewFor('Julia Van Doorn') ?? {
-    name: REVIEWS[0].name,
-    meta: `Google · ${REVIEWS[0].when}`,
-    text: REVIEWS[0].text,
-  };
-
-/* On an English page, a review written in English: Baran's, about a key made for his BMW. */
-const DEFAULT_REVIEW_EN: BannerReview =
-  bannerReviewFor('Baran Kaya', 'en') ?? bannerReviewFor('xXx XxX', 'en') ?? DEFAULT_REVIEW;
+function defaultReview(lang: Lang): BannerReview | undefined {
+  const positive = REVIEWS.filter((r) => r.rating >= 4);
+  const pick = positive.find((r) => r.language === lang) ?? positive[0] ?? REVIEWS[0];
+  return pick ? toBanner(pick, lang) : undefined;
+}
 
 /**
  * @param review A review relevant to this particular page. A contactslot page
@@ -79,7 +50,10 @@ const DEFAULT_REVIEW_EN: BannerReview =
  */
 export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?: BannerReview; lang?: Lang } = {}) {
   const en = lang === 'en';
-  const { name, meta, text } = review ?? (en ? DEFAULT_REVIEW_EN : DEFAULT_REVIEW);
+  const shown = review ?? defaultReview(lang);
+  // No review to quote (Google returned none): the banner is left out rather than filled with something else.
+  if (!shown) return null;
+  const { name, meta, text, rating } = shown;
 
   /*
    * data-nosnippet: Google was quoting this review ("De monteur kwam netjes
@@ -95,14 +69,14 @@ export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?:
         <div className={styles.leftSection}>
           {en ? (
           <>
-          <div className={styles.supertitle}>5.0 ON GOOGLE</div>
+          <div className={styles.supertitle}>{SITE_CONFIG.rating} ON GOOGLE</div>
           <h2 className={styles.title}>
             What Customers{' '}<br/>Say About Our Service
           </h2>
           </>
           ) : (
           <>
-          <div className={styles.supertitle}>5,0 OP GOOGLE</div>
+          <div className={styles.supertitle}>{SITE_CONFIG.rating.replace('.', ',')} OP GOOGLE</div>
           <h2 className={styles.title}>
             Wat Klanten{' '}<br/>Zeggen Over Onze Service
           </h2>
@@ -123,8 +97,8 @@ export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?:
             </div>
           </div>
           
-          <div className={styles.stars} aria-label={en ? '5 stars' : '5 sterren'}>
-            ★★★★★
+          <div className={styles.stars}>
+            <Stars value={rating ?? 5} lang={lang} size="inherit" />
           </div>
 
           <p className={styles.reviewText}>{text}</p>
@@ -146,7 +120,7 @@ export default function VerifiedReviewBanner({ review, lang = 'nl' }: { review?:
             {en ? `See all ${SITE_CONFIG.reviewCount} reviews on Google` : <>Bekijk alle {SITE_CONFIG.reviewCount} reviews op Google</>}
           </a>
           {/* Google Logo Circle */}
-          <a href="https://share.google/3qBeXHp6tQ6mdOa4B" target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label={en ? 'See our Google reviews' : 'Bekijk onze Google reviews'}>
+          <a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" className={styles.logoCircle} aria-label={en ? 'See our Google reviews' : 'Bekijk onze Google reviews'}>
             <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />

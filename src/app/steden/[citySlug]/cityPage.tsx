@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Image from 'next/image';
 import { CITIES } from '@/config/cities';
 import { isNoindexCity } from '@/config/thinPages';
@@ -88,8 +88,7 @@ function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon
  *
  * Returns [] rather than throwing: a deployment without Supabase credentials,
  * or a Supabase that is down mid-build, must still produce a city page. The
- * page degrades to naming nobody, which is the honest failure — the previous
- * behaviour was to name the same person everywhere, which is the other kind.
+ * page then shows no technician block.
  */
 /**
  * A technician photo as a first-party URL.
@@ -130,7 +129,7 @@ async function loadPublicTechnicians(): Promise<PublicTechnician[]> {
 }
 
 export async function cityStaticParams() {
-  return CITIES.map(c => ({ citySlug: c.slug }));
+  return CITIES.filter(c => !isNoindexCity(c.slug)).map(c => ({ citySlug: c.slug }));
 }
 
 /*
@@ -205,11 +204,7 @@ export async function cityMetadata(citySlug: string): Promise<Metadata> {
      * impressions across 212 queries, average position 47. The old wording
      * ("kopiëren", "Sleutelmaker") carried none of it.
      *
-     * The price stays; the arrival time does NOT come back. The previous
-     * generation of this copy promised "binnen 30-60 min" on all 62 cities
-     * including Maastricht, about 210 km from the Bussum base. It was
-     * removed for being false and the fix is not to retype it in a meta
-     * description, which is the most-read sentence on the page.
+     * The price and the usual arrival time are in the description.
      */
     title: {
       absolute: city.customMetaTitle || cityTitle(city.city),
@@ -217,7 +212,7 @@ export async function cityMetadata(citySlug: string): Promise<Metadata> {
     ...(isNoindexCity(citySlug) && { robots: { index: false, follow: true } }),
     description: clampMeta(
       city.customMetaDesc ||
-        `Autosleutel bijmaken in ${city.city}? Vanaf €${SITE_CONFIG.prices.transponder} all-in: frezen én inleren op de startonderbreker. Monteur binnen ${ARRIVAL} bij uw auto, dag en nacht.`
+        `Autosleutel bijmaken in ${city.city}? Vanaf €${SITE_CONFIG.prices.transponder} all-in: frezen én inleren op de startonderbreker. Monteur meestal binnen ${ARRIVAL} bij uw auto, dag en nacht.`
     ),
     alternates: {
       canonical: pageUrl,
@@ -246,6 +241,8 @@ export async function cityMetadata(citySlug: string): Promise<Metadata> {
 }
 
 export async function CityPageBody({ citySlug }: { citySlug: string }) {
+  // Towns outside the provinces we serve have no page: the old URL goes to the list of towns we do serve.
+  if (isNoindexCity(citySlug)) permanentRedirect('/steden');
   const city = CITIES.find(c => c.slug === citySlug);
   if (!city) notFound();
   const pageUrl = `${SITE_CONFIG.domain}${cityPath(citySlug)}`;
@@ -263,7 +260,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
    * region further out than the Randstad.
    */
   const arrivalText = arrival ?? ARRIVAL;
-  const arrivalPhrase = arrival ? `gemiddeld binnen ${arrival}` : `binnen ${ARRIVAL}`;
+  const arrivalPhrase = arrival ? `gemiddeld binnen ${arrival}` : `meestal binnen ${ARRIVAL}`;
 
   // Find 3 geographically closest cities.
   // Districts of this city are excluded: they are always the nearest points on
@@ -329,7 +326,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
   const cityFaqs = getFaqForCity(city.city, arrival);
   const mappedFaqs = cityFaqs.map(f => ({ question: f.q, answer: f.a }));
 
-  // Generate deterministic E-E-A-T local data
+  // Two neighbourhood names from the city record, for the service-area sentence.
   const area1 = city.subAreas && city.subAreas.length > 0 ? city.subAreas[0] : `${city.city} Centrum`;
   const area2 = city.subAreas && city.subAreas.length > 1 ? city.subAreas[1] : `omgeving ${city.city}`;
 
@@ -375,7 +372,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
                   )}
                 </h1>
                 <p className={styles.heroUtrechtLead}>
-                  Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
+                  Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>meestal binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
                   Alle merken, ter plaatse geprogrammeerd.
                 </p>
                 <PartnerDisclosure style={{ fontSize: '1rem', opacity: 1 }} />
@@ -412,7 +409,7 @@ export async function CityPageBody({ citySlug }: { citySlug: string }) {
               </div>
               <h1>{city.customH1 || `Autosleutel Bijmaken of Laten Maken in ${city.city} — 24/7 Sleutelmaker`}</h1>
               <p className={styles.heroLead}>
-                Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
+                Wij zijn {arrival ? <>gemiddeld binnen <strong>{arrival}</strong></> : <>meestal binnen <strong>{ARRIVAL}</strong></>} bij u in {city.city}.
                 Alle merken, ter plaatse geprogrammeerd.
               </p>
               <PartnerDisclosure style={{ fontSize: '1rem', opacity: 1 }} />

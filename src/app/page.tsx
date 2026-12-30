@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   title: {
     absolute: `Autosleutel Bijmaken Utrecht | ${ARRIVAL_TITLE} | 24/7`,
   },
-  description: `Autosleutel bijmaken of kwijt in Utrecht, Amersfoort, Arnhem of Apeldoorn? Binnen ${ARRIVAL} ter plaatse, schadevrij openen & inleren. Bel direct!`,
+  description: `Autosleutel bijmaken of kwijt in Utrecht, Amersfoort, Arnhem of Apeldoorn? Meestal binnen ${ARRIVAL} ter plaatse, schadevrij openen & inleren. Bel direct!`,
   alternates: {
     canonical: SITE_CONFIG.domain,
     languages: {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE_CONFIG.domain,
     title: `Autosleutel Bijmaken Utrecht | ${ARRIVAL_TITLE} | 24/7`,
-    description: `Autosleutel bijmaken of kwijt in Utrecht, Amersfoort, Arnhem of Apeldoorn? Binnen ${ARRIVAL} ter plaatse, schadevrij openen & inleren. Bel direct!`,
+    description: `Autosleutel bijmaken of kwijt in Utrecht, Amersfoort, Arnhem of Apeldoorn? Meestal binnen ${ARRIVAL} ter plaatse, schadevrij openen & inleren. Bel direct!`,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Autosleutel24 mobiele autosleutelspecialist' }],
   },
 };
@@ -128,10 +128,10 @@ export default function HomePage() {
             <HeroTrustBadge />
             <h1>
               Nieuwe Autosleutel Bijmaken op Locatie in Utrecht<br />
-              <span style={{ color: 'var(--orange-500)' }}>Binnen 30–60 Min Ter Plaatse!</span>
+              <span style={{ color: 'var(--orange-500)' }}>Meestal Binnen 30–60 Min Ter Plaatse!</span>
             </h1>
             <p className={styles.heroSplitLead}>
-              Buitengesloten of sleutel kwijt? <strong>Binnen 30–60 min</strong> ter plaatse — goedkoper dan de dealer, geen wegsleepkosten.
+              Buitengesloten of sleutel kwijt? <strong>Meestal binnen 30–60 min</strong> ter plaatse — goedkoper dan de dealer, geen wegsleepkosten.
             </p>
             <HeroQuickFacts price={`Vanaf €${SITE_CONFIG.prices.transponder},-`} />
           </div>
@@ -207,7 +207,7 @@ export default function HomePage() {
               id: 'feature-2',
               icon: <Image src="/images/icon_map.webp" alt="Auto Op Slot? Schadevrij openen" width={90} height={90} style={{ borderRadius: '12px' }} />,
               title: 'Auto Op Slot? Schadevrij openen',
-              description: `Binnen ${SITE_CONFIG.responseTime} ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
+              description: `Meestal binnen ${SITE_CONFIG.responseTime} ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
               linkText: 'Vind een monteur',
               linkUrl: '/contact'
             },
@@ -380,7 +380,7 @@ export default function HomePage() {
           <div className="text-center" style={{ marginBottom: '2rem' }}>
             <p className="section-eyebrow">WERKGEBIED</p>
             <h2 className="section-title">Waar Wij Naartoe Komen</h2>
-            <p className="section-lead">Wij komen binnen {ARRIVAL} naar uw auto in Utrecht, de Randstad en Gelderland. Kies uw provincie of tik op de kaart.</p>
+            <p className="section-lead">Wij komen meestal binnen {ARRIVAL} naar uw auto in Utrecht, de Randstad en Gelderland. Kies uw provincie of tik op de kaart.</p>
           </div>
           <ServiceAreaMap />
         </div>

@@ -236,8 +236,8 @@ export const FAQ_GLOBAL: FaqItem[] = [
     a: `De kosten voor een auto slotenmaker voor het openen van uw deur zonder schade starten doorgaans vanaf €${SITE_CONFIG.prices.unlock},-, afhankelijk van uw locatie, het tijdstip (dag/nacht) en het automerk. Bij Autosleutel24 hanteren wij vaste en transparante tarieven voor noodopeningen, zodat u nooit voor verrassingen staat. Neem contact op voor een directe prijsopgave.`,
   },
   {
-    q: 'Welke 24-uurs auto slotenmaker heeft de beste recensies?',
-    a: `Autosleutel24 is de best beoordeelde 24-uurs auto slotenmaker in Midden-Nederland met een gemiddelde score van ${SITE_CONFIG.rating} uit 5 sterren op Google. Klanten prijzen vooral onze snelle aankomsttijd (vaak binnen 30 minuten), het schadevrij openen en onze transparante vooraf gecommuniceerde prijzen.`,
+    q: 'Hoe wordt Autosleutel24 beoordeeld?',
+    a: `Autosleutel24 heeft op Google een gemiddelde score van ${SITE_CONFIG.rating.replace('.', ',')} uit 5 sterren, uit ${SITE_CONFIG.reviewCount} reviews. De reviews staan op ons Google-bedrijfsprofiel; lees ze zelf en vergelijk.`,
   },
   {
     q: 'Vervangen van autoslot na inbraak, doen jullie dat ook?',
@@ -328,10 +328,7 @@ export const FAQ_AKL: FaqItem[] = [
 // ── CITY-SPECIFIC FAQs (dynamisch gegenereerd op stadspage) ──
 /**
  * @param arrival Real arrival window for this city ("35-50 min"), from the
- *   technician who covers it. Omitted when no distance is known — the answer
- *   then makes no timing claim at all rather than repeating the old blanket
- *   "30 tot 60 minuten", which was published for Maastricht as readily as for
- *   Bussum despite 210 km between them.
+ *   technician who covers it. Omitted when no distance is known.
  */
 export function getFaqForCity(cityName: string, arrival?: string | null): FaqItem[] {
   return [

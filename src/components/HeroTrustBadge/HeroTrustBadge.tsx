@@ -5,9 +5,8 @@ import styles from './HeroTrustBadge.module.css';
 /**
  * Compact rating badge for hero sections.
  *
- * The score and count must always match the live Google Business Profile
- * linked below. Never show avatars, names or testimonial text here — the
- * previous version used stock photos as if they were customers.
+ * The score and count come from the Google Business Profile linked below
+ * (src/config/googleReviews.ts). No avatars, names or testimonial text here.
  */
 export default function HeroTrustBadge({ lang = 'nl' }: { lang?: Lang } = {}) {
   return (

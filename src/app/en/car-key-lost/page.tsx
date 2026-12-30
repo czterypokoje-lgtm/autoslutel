@@ -19,7 +19,7 @@ const TITLE = `Car Key Lost? New Key On Site Within ${ARRIVAL.replace('min', 'Mi
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
-  description: `Lost your car key, both keys gone or no spare key? On site within ${ARRIVAL}, new key made on the spot. Price in advance, 24/7, all makes.`,
+  description: `Lost your car key, both keys gone or no spare key? Usually on site within ${ARRIVAL}, new key made on the spot. Price in advance, 24/7, all makes.`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}${PATH}`,
     languages: languageAlternates('/autosleutel-kwijt'),
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: `${SITE_CONFIG.domain}${PATH}`,
     title: TITLE,
-    description: `Lost your car key and no spare? On site within ${ARRIVAL}, price in advance. All makes, 24/7.`,
+    description: `Lost your car key and no spare? Usually on site within ${ARRIVAL}, price in advance. All makes, 24/7.`,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Car Key Lost — Autosleutel24' }],
   },
 };

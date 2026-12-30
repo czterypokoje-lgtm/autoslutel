@@ -17,7 +17,7 @@ export default function HeroQuickFacts({ price, tone = 'light', lang = 'nl' }: {
       <div className={`${styles.facts} ${tone === 'dark' ? styles.dark : ''}`}>
         <ul className={styles.list}>
           <li>
-            <strong>On site within {ARRIVAL}</strong>
+            <strong>Usually on site within {ARRIVAL}</strong>
           </li>
           {price ? (
             <li>
@@ -33,7 +33,7 @@ export default function HeroQuickFacts({ price, tone = 'light', lang = 'nl' }: {
     <div className={`${styles.facts} ${tone === 'dark' ? styles.dark : ''}`}>
       <ul className={styles.list}>
         <li>
-          <strong>Binnen {ARRIVAL}</strong> ter plaatse
+          <strong>Meestal binnen {ARRIVAL}</strong> ter plaatse
         </li>
         {price ? (
           <li>

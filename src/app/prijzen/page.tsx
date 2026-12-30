@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import { serviceRegionNodes } from '@/utils/schema';
 import styles from './page.module.css';
 import VideoEmbed from '@/components/VideoEmbed/VideoEmbed';
 import FaqSection from '@/components/FaqSection/FaqSection';
@@ -120,7 +121,7 @@ const offerCatalogSchema = {
       description: row.note,
       priceCurrency: 'EUR',
       availability: 'https://schema.org/InStock',
-      areaServed: 'NL',
+      areaServed: serviceRegionNodes(),
       itemOffered: { '@type': 'Service', name: row.service, provider: { '@id': `${SITE_CONFIG.domain}/#localbusiness` } },
       priceSpecification: {
         '@type': 'PriceSpecification',

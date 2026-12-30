@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site.config';
 import { BLOG_POSTS } from '@/config/services';
 import { CITIES } from '@/config/cities';
+import { isNoindexCity } from '@/config/thinPages';
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
@@ -127,12 +128,6 @@ const CORE_IMAGES = [
     caption: 'Berkan Acarol, eigenaar en hoofdtechnicus van Autosleutel24',
     geo_location: 'Utrecht, Nederland',
   },
-  {
-    url: '/images/seo/marktplaats-autosleutel24-verifieerd.webp',
-    title: 'Autosleutel24 Marktplaats Geverifieerd',
-    caption: 'Geverifieerd Marktplaats profiel van Autosleutel24 voor extra betrouwbaarheid en reviews',
-    geo_location: 'Utrecht, Nederland',
-  },
 ];
 
 // ── Blog post images ──
@@ -186,7 +181,8 @@ let ownCache: Set<string> | null = null;
 function cityImageEntries() {
   ownCache ??= cityOwnImages();
   const own = ownCache;
-  return CITIES.map((city) => ({
+  // Towns outside the served provinces have no page, so no entry either.
+  return CITIES.filter((city) => !isNoindexCity(city.slug)).map((city) => ({
     loc: `${BASE}${cityPath(city.slug)}`,
     images: Array.from({ length: 8 })
       .map((_, i) => `/images/cities/${city.slug}/autosleutel-bijmaken-${city.slug}-${i + 1}.webp`)
@@ -206,13 +202,13 @@ const PAGE_ENTRIES = [
     loc: `${BASE}/`,
     images: [
       CORE_IMAGES[0], CORE_IMAGES[2], CORE_IMAGES[7],
-      CORE_IMAGES[4], CORE_IMAGES[3], CORE_IMAGES[17], CORE_IMAGES[18],
+      CORE_IMAGES[4], CORE_IMAGES[3], CORE_IMAGES[17],
     ],
   },
   {
     loc: `${BASE}/over-ons`,
     images: [
-      CORE_IMAGES[11], CORE_IMAGES[14], CORE_IMAGES[17], CORE_IMAGES[18],
+      CORE_IMAGES[11], CORE_IMAGES[14], CORE_IMAGES[17],
     ],
   },
   {

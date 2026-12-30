@@ -18,9 +18,7 @@ import { cityPath } from '@/config/cityUrls';
  * map in src/config/myMaps.ts behind a tap-to-load facade; the province cards link to the
  * /regio hubs and from there to each town.
  *
- * It replaces an accordion that listed towns by search volume (so the twelve newest towns,
- * measured at 0, sat at the bottom of every list), included Noord-Brabant, which is not a
- * province the business serves, and said "46+ steden" by hand.
+ * Provinces and towns come from SERVICE_REGIONS and CITIES, so the map lists exactly what we serve.
  */
 
 const PER_CARD = 6;

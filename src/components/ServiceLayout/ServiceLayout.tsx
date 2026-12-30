@@ -311,7 +311,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
               height: 750,
             }))}
             title={`${service.title} — Recent Werk`}
-            subtitle="Elke dag op locatie, door heel Nederland."
+            subtitle="Elke dag op locatie in ons werkgebied."
           />
         )}
 
@@ -339,7 +339,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 id: 'feature-2',
                 icon: <Image src="/images/icon_map.webp" alt="Local and nearby" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: 'Car Locked? Opened Without Damage',
-                description: `On site within ${ARRIVAL}. Our local technician is always nearby.`,
+                description: `Usually on site within ${ARRIVAL}. The technician comes to your location.`,
                 linkText: inDutch('Find a technician'),
                 linkUrl: '/contact'
               },
@@ -386,7 +386,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 id: 'feature-2',
                 icon: <Image src="/images/icon_map.webp" alt="Lokaal in de buurt" width={90} height={90} style={{ borderRadius: '12px' }} />,
                 title: 'Auto Op Slot? Schadevrij openen',
-                description: `Binnen ${SITE_CONFIG.responseTime} minuten ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
+                description: `Meestal binnen ${SITE_CONFIG.responseTime} ter plaatse. Bel ons en u hoort meteen hoe laat de monteur bij u kan zijn.`,
                 linkText: 'Vind een monteur',
                 linkUrl: '/contact'
               },
@@ -576,13 +576,13 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 <div className={styles.callout}>
                   <strong>Need help right now?</strong> Call{' '}
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ fontWeight: 800 }}>{SITE_CONFIG.phone}</a>
-                  {' '}or <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>send a WhatsApp message</a>: on site within {ARRIVAL}, price in advance.
+                  {' '}or <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>send a WhatsApp message</a>: on site usually within {ARRIVAL}, price in advance.
                 </div>
                 ) : (
                 <div className={styles.callout}>
                   <strong>Direct hulp nodig?</strong> Bel{' '}
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ fontWeight: 800 }}>{SITE_CONFIG.phone}</a>
-                  {' '}of <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>stuur een WhatsApp</a>: binnen {ARRIVAL} ter plaatse, prijs vooraf.
+                  {' '}of <a href={WHATSAPP_URL} style={{ fontWeight: 800 }}>stuur een WhatsApp</a>: meestal binnen {ARRIVAL} ter plaatse, prijs vooraf.
                 </div>
                 )}
 
@@ -753,7 +753,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 <details className="seo-article-block" style={{ marginTop: '3rem', marginBottom: '3rem' }}>
                   <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Everything About a Lost Car Key: Mobile Service, Technology and Insurance</summary>
                   <p>
-                    When you need help with <strong>{headings.topic}</strong>, you do not want to depend on long waiting times or expensive towing services from traditional garages. Our experienced mobile locksmiths come straight to your car 24 hours a day, 7 days a week, throughout the Netherlands. Whether you are at home on the driveway, at work or stranded by the roadside: we are on site within 30 minutes on average.
+                    When you need help with <strong>{headings.topic}</strong>, you do not want to depend on long waiting times or expensive towing services from traditional garages. Our experienced mobile locksmiths come straight to your car 24 hours a day, 7 days a week, across our service area. Whether you are at home on the driveway, at work or stranded by the roadside: we are on site within 30 minutes on average.
                   </p>
                   <h3>Advanced Equipment &amp; Opening Without Damage</h3>
                   <p>
@@ -768,7 +768,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
                 <details className="seo-article-block" style={{ marginTop: '3rem', marginBottom: '3rem' }}>
                   <summary style={{ cursor: 'pointer', fontSize: '1.4rem', fontWeight: 800 }}>Alles over {service.title}: Mobiele Service, Techniek en Verzekering</summary>
                   <p>
-                    Wanneer u hulp nodig heeft met <strong>{service.title.toLowerCase()}</strong>, wilt u niet afhankelijk zijn van lange wachttijden of dure wegsleepservices van traditionele garages. Onze ervaren mobiele slotenmakers komen 24 uur per dag, 7 dagen per week rechtstreeks naar uw auto toe in heel Nederland. Of u nu thuis op de oprit staat, op uw werk, of langs de weg bent gestrand: binnen gemiddeld 30 minuten zijn wij ter plaatse.
+                    Wanneer u hulp nodig heeft met <strong>{service.title.toLowerCase()}</strong>, wilt u niet afhankelijk zijn van lange wachttijden of dure wegsleepservices van traditionele garages. Onze ervaren mobiele slotenmakers komen 24 uur per dag, 7 dagen per week rechtstreeks naar uw auto toe in ons werkgebied. Of u nu thuis op de oprit staat, op uw werk, of langs de weg bent gestrand: binnen gemiddeld 30 minuten zijn wij ter plaatse.
                   </p>
                   <h3>Geavanceerde Apparatuur &amp; Schadevrij Openen</h3>
                   <p>
@@ -957,7 +957,7 @@ export default function ServiceLayout({ slug, basePath, lang = 'nl' }: { slug: s
               </p>
               <h3>Transparante All-In Prijzen, Verzekering en 12 Maanden Garantie</h3>
               <p>
-                Wij hanteren vooraf altijd een vaste en heldere prijsafspraak, zodat u nooit wordt geconfronteerd met onverwachte kosten of hoge sleepkosten naar een dealer. Bovendien ontvangt u op al onze geleverde sleutels, onderdelen en reparaties standaard 12 maanden schriftelijke garantie. Veel verzekeringsmaatschappijen vergoeden onze factuur onder uw WA Extra of Allrisk autoverzekering.
+                Wij hanteren vooraf altijd een vaste en heldere prijsafspraak, zodat u nooit wordt geconfronteerd met onverwachte kosten of hoge sleepkosten naar een dealer. Bovendien ontvangt u op al onze geleverde sleutels, onderdelen en reparaties standaard 12 maanden schriftelijke garantie. U krijgt een factuur die u bij uw eigen verzekeraar kunt indienen. Of u iets vergoed krijgt, hangt af van uw polis.
               </p>
             </details>
             )}

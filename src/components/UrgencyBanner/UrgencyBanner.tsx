@@ -10,7 +10,7 @@ export default function UrgencyBanner({ lang = 'nl' }: { lang?: Lang } = {}) {
         <div className={styles.inner}>
           <div className={styles.dot} aria-hidden="true" />
           <span className={styles.text}>
-            <strong>24/7 Emergency Service</strong> — Average response time {ARRIVAL} — Mobile throughout the Netherlands
+            <strong>24/7 Emergency Service</strong> — Average response time {ARRIVAL} — Mobile in the Randstad, Gelderland and Flevoland
           </span>
           <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.cta} id="banner-phone-cta">
             Call now: {SITE_CONFIG.phone}
@@ -24,7 +24,7 @@ export default function UrgencyBanner({ lang = 'nl' }: { lang?: Lang } = {}) {
       <div className={styles.inner}>
         <div className={styles.dot} aria-hidden="true" />
         <span className={styles.text}>
-          <strong>24/7 Spoed Service</strong> — Gemiddelde reactietijd {SITE_CONFIG.responseTime} — Mobiel door heel Nederland
+          <strong>24/7 Spoed Service</strong> — Gemiddelde reactietijd {SITE_CONFIG.responseTime} — Mobiel in de Randstad, Gelderland en Flevoland
         </span>
         <a href={`tel:${SITE_CONFIG.phoneTel}`} className={styles.cta} id="banner-phone-cta">
           Bel Direct: {SITE_CONFIG.phone}

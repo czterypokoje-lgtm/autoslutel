@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import GoogleReviewsCta from '@/components/GoogleReviewsCta/GoogleReviewsCta';
+import GoogleReviewsCta, { Stars } from '@/components/GoogleReviewsCta/GoogleReviewsCta';
+import { GOOGLE_RATING_VALUE } from '@/config/googleReviews';
 import { SITE_CONFIG } from '@/config/site.config';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Autosleutel24 Reviews | 5,0★ Klantbeoordelingen',
+    absolute: `Autosleutel24 Reviews | ${SITE_CONFIG.rating.replace('.', ',')}★ op Google`,
   },
   description: `Lees de Google-reviews over ${SITE_CONFIG.fullName}. Sleutel bijgemaakt of kwijt? Zie de beoordelingen op ons Google-bedrijfsprofiel.`,
   alternates: { canonical: `${SITE_CONFIG.domain}/beoordelingen` },
@@ -38,7 +39,7 @@ export default function BeoordelingenPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginTop: '1rem' }}>
           <span style={{ fontSize: '3.5rem', fontWeight: 700, color: '#f59e0b' }}>{SITE_CONFIG.rating}</span>
           <div>
-            <div style={{ color: '#f59e0b', fontSize: '1.5rem', letterSpacing: '4px' }}>★★★★★</div>
+            <div><Stars value={GOOGLE_RATING_VALUE} size="1.5rem" /></div>
             <a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem', textDecoration: 'underline' }}>
               {SITE_CONFIG.reviewCount} Google-reviews
             </a>

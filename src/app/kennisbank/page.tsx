@@ -238,7 +238,7 @@ export default function KennisbankPage() {
               <div style={{ background: 'var(--navy-900)', color: '#fff', padding: '3rem 2rem', borderRadius: '16px', textAlign: 'center', marginTop: '4rem' }}>
                 <h3 style={{ fontSize: '1.6rem', color: '#fff', marginBottom: '1rem' }}>Direct Hulp Nodig of Vragen over Uw Autosleutel?</h3>
                 <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: 640, margin: '0 auto 2rem', lineHeight: 1.6 }}>
-                  Onze monteurs staan dag en nacht klaar om u op locatie in heel Nederland te helpen met het bijmaken, inleren of programmeren van uw autosleutel.
+                  Onze monteurs staan dag en nacht klaar om u op locatie in ons werkgebied te helpen met het bijmaken, inleren of programmeren van uw autosleutel.
                 </p>
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                   <a href={`tel:${SITE_CONFIG.phoneTel}`} className="btn btn-primary btn-lg">

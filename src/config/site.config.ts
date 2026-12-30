@@ -1,3 +1,6 @@
+// Imported as JSON with an attribute so plain Node (the unit tests) can load this file too.
+import googleReviews from './googleReviews.json' with { type: 'json' };
+
 // ============================================================
 // SITE CONFIG — Autosleutel Expert
 // Update with real business data before launch
@@ -65,14 +68,14 @@ export const SITE_CONFIG = {
   kvk: '42155437',
   btw: 'NL005540539B12',
   iban: 'NL58BUNQ2211494455',
-  rating: '5.0',
-  reviewCount: '15', // actual Google review count — update as it grows
+  // Both come from the Google Business Profile on every build: see src/config/googleReviews.ts.
+  rating: googleReviews.rating.toFixed(1),
+  reviewCount: String(googleReviews.count),
 
   social: {
     facebook: 'https://www.facebook.com/autosleutel24',
     instagram: 'https://www.instagram.com/autosleutel24',
     google: 'https://share.google/mpottPPXn3SbSYThD', // Linked to official GBP
-    marktplaats: 'https://www.marktplaats.nl/u/autosleutel24/60076348/',
   },
 
   // Vercel Blob storage domain for uploaded lead photos (see /f/:filename* rewrite in next.config.ts)

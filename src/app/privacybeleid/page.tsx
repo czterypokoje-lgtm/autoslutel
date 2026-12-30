@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this by hand when the text changes; a build date is not an update. */
-const LAST_UPDATED = '23 december 2026';
+const LAST_UPDATED = '30 december 2026';
 
 const PURPOSES = [
   ['Uw aanvraag behandelen, een prijs geven, een afspraak plannen en de klus uitvoeren', 'Naam, telefoonnummer, e-mailadres, locatie, kenteken, auto, foto’s en uw toelichting', 'Uitvoering van de overeenkomst, of stappen vooraf op uw verzoek'],
@@ -23,7 +23,7 @@ const PURPOSES = [
   ['Controleren of u bij de auto hoort voordat wij openen of een sleutel maken', 'Legitimatie en kentekenbewijs', 'Gerechtvaardigd belang: misbruik en autodiefstal voorkomen'],
   ['Betaling, factuur en administratie', 'Naam, adres, bedrag en factuurgegevens', 'Uitvoering van de overeenkomst en wettelijke plicht'],
   ['Garantie en klachten', 'Klant- en klusgegevens', 'Uitvoering van de overeenkomst'],
-  ['De website beveiligen en misbruik van formulieren en advertenties herkennen', 'IP-adres, browser, schermgrootte, taal en tijdzone, en de advertentie waarop is geklikt', 'Gerechtvaardigd belang: beveiliging en fraudebestrijding'],
+  ['De website beveiligen en misbruik van formulieren en advertenties herkennen', 'IP-adres, browser en de advertentie waarop is geklikt. Schermgrootte, taal en tijdzone alleen als u statistieken toestaat', 'Gerechtvaardigd belang: beveiliging en fraudebestrijding'],
   ['Bezoeken tellen zonder cookies', 'Bezochte pagina, verwijzende pagina, land en type apparaat', 'Gerechtvaardigd belang: weten hoe vaak de site wordt gebruikt'],
   ['Statistieken en opnames van websessies', 'Gegevens uit statistiekcookies, klik- en scrollgedrag', 'Uw toestemming'],
   ['Advertenties meten en verbeteren', 'Gegevens uit marketingcookies, de klikcode van de advertentie en, als u een formulier verstuurt, uw versleutelde e-mailadres en telefoonnummer', 'Uw toestemming'],
@@ -36,7 +36,7 @@ const RECIPIENTS = [
   ['Upstash', 'Telt kort het aantal verzoeken per IP-adres, tegen misbruik'],
   ['Formspree', 'Stuurt berichten van het contactformulier aan ons door'],
   ['Resend', 'Verstuurt en ontvangt e-mail'],
-  ['Telegram', 'Meldingen van nieuwe aanvragen aan ons kantoor en berichten aan monteurs'],
+  ['Telegram', 'Meldingen van nieuwe aanvragen via onze eigen Telegram-bot aan ons kantoor, en berichten aan monteurs. Daarin staan de gegevens van uw aanvraag'],
   ['Meta (WhatsApp)', 'Uw telefoonnummer en berichten als u ons via WhatsApp benadert'],
   ['ElevenLabs', 'Digitale assistent voor telefoon en WhatsApp, met een tekstverslag van het gesprek'],
   ['Anthropic', 'AI-dienst die conceptantwoorden op berichten schrijft'],

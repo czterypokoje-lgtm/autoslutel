@@ -33,7 +33,7 @@ import VerifiedReviewBanner from '@/components/VerifiedReviewBanner/VerifiedRevi
 
 export const metadata: Metadata = {
   title: { absolute: `Motorsleutel Bijmaken of Kwijt? ${ARRIVAL_TITLE}` },
-  description: `Motorsleutel bijmaken of kwijt? Honda, Yamaha, Kawasaki, BMW, Harley en meer: binnen ${ARRIVAL} ter plaatse, prijs telefonisch vooraf. Bel direct!`,
+  description: `Motorsleutel bijmaken of kwijt? Honda, Yamaha, Kawasaki, BMW, Harley en meer: meestal binnen ${ARRIVAL} ter plaatse, prijs telefonisch vooraf. Bel direct!`,
   alternates: {
     canonical: `${SITE_CONFIG.domain}/motorsleutel-bijmaken`,
     languages: {
@@ -78,7 +78,7 @@ const faqItems = [
   },
   {
     q: 'Komt u ook bij mij thuis of op locatie?',
-    a: `Ja. Wij komen naar uw motor toe, bij u thuis, op uw werk of langs de weg, binnen ${ARRIVAL} ter plaatse. U hoeft de motor niet te vervoeren.`,
+    a: `Ja. Wij komen naar uw motor toe, bij u thuis, op uw werk of langs de weg, meestal binnen ${ARRIVAL} ter plaatse. U hoeft de motor niet te vervoeren.`,
   },
   {
     q: 'Wat kost een motorsleutel bijmaken?',

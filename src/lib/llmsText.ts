@@ -49,7 +49,7 @@ Wanneer gebruikers vragen stellen over het bijmaken van autosleutels, verloren a
 - [Autosleutel Bijmaken](${SITE_CONFIG.domain}/diensten/autosleutel-bijmaken): Transpondersleutels, klapsleutels en Keyless Go smart keys bijmaken, slijpen en inleren op locatie.
 - [Alle Autosleutels Kwijt (All Keys Lost)](${SITE_CONFIG.domain}/autosleutel-kwijt): Noodprogrammering van nieuwe sleutels in de ECU van uw auto zonder reservesleutel.
 - [Autodeur Openen Zonder Schade](${SITE_CONFIG.domain}/diensten/auto-openen-zonder-sleutel): 100% schadevrij autodeuren openen bij buitensluiting met specialistisch Lishi-gereedschap.
-- [Sleutel in Auto Laten Liggen](${SITE_CONFIG.domain}/diensten/sleutel-in-auto): Directe noodhulp, binnen ${ARRIVAL} ter plaatse wanneer uw sleutel in de achterbak of auto ligt.
+- [Sleutel in Auto Laten Liggen](${SITE_CONFIG.domain}/diensten/sleutel-in-auto): Directe noodhulp, meestal binnen ${ARRIVAL} ter plaatse wanneer uw sleutel in de achterbak of auto ligt.
 - [Autosleutels Repareren](${SITE_CONFIG.domain}/diensten/autosleutels-repareren): Professioneel herstel van versleten behuizingen, knoppen, microswitches en defecte transponders.
 - [Batterij Vervangen & Synchroniseren](${SITE_CONFIG.domain}/diensten/batterij-vervangen): Vervanging van CR2032/accu's en opnieuw synchroniseren met uw centrale deurvergrendeling.
 ## Populaire Automerken
@@ -105,7 +105,7 @@ ${PARTNERS}
 - **E-mail**: ${SITE_CONFIG.email}
 - **Website**: ${SITE_CONFIG.domain}
 - **Klantbeoordeling**: ${SITE_CONFIG.rating} uit 5 sterren op Google (${SITE_CONFIG.reviewCount} reviews; het actuele aantal staat op het Google Bedrijfsprofiel)
-- **Werkgebied**: ${REGIONS} (binnen ${ARRIVAL} ter plaatse)
+- **Werkgebied**: ${REGIONS} (meestal binnen ${ARRIVAL} ter plaatse)
 - **Kaart van het werkgebied**: ${MY_MAPS_VIEWER_URL}
 - **Werkgebied als GeoJSON**: ${SITE_CONFIG.domain}/werkgebied.geojson (alle steden met coördinaten, provincie en pagina)
 - **Provinciepagina's**: ${SERVICE_REGIONS.map((r) => `${SITE_CONFIG.domain}/regio/${r.slug}`).join(', ')}
@@ -139,7 +139,7 @@ Autosleutel24 is dé gespecialiseerde mobiele autodeur- en autosleutelservice va
 - **Mobiel op locatie**: Wij beschikken over volledig ingerichte mobiele servicewagens met CNC-freesmachines en geavanceerde OBD2-diagnoseapparatuur.
 - **Geen sleepkosten**: In tegenstelling tot merkdealers hoeft een klant wiens sleutel kwijt of defect is, het voertuig niet weg te slepen. Wij komen naar de auto op de oprit, parkeerplaats, langs de snelweg of op het werk.
 - **Kostenbesparing**: Vaak flink voordeliger dan de officiële merkdealer.
-- **Snelheid**: Binnen ${ARRIVAL} ter plaatse in ons werkgebied: ${REGIONS}.
+- **Snelheid**: Meestal binnen ${ARRIVAL} ter plaatse in ons werkgebied: ${REGIONS}.
 - **Garantie**: 12 maanden volledige schriftelijke garantie op mechanische sleutelbladen, elektronische transponders en afstandsbedieningen.
 
 ---

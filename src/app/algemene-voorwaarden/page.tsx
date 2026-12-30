@@ -7,24 +7,16 @@ import CompanyIdentity from '@/components/CompanyIdentity/CompanyIdentity';
 import { COMPANY } from '@/config/companies';
 
 /**
- * Algemene voorwaarden.
- *
- * Mobiele autosleutelservice only — there is no webshop on this domain
- * anymore, so every clause here concerns the callout/repair service: identity,
- * pricing, the agreement, warranty, liability, complaints (BW 6:230m still
- * applies to a service agreed at a distance, e.g. by phone or WhatsApp).
- *
- * NOTE: this page was trimmed down from a version that also covered online
- * orders (distance-selling withdrawal rights, shipping, returns). That trim
- * removed the clauses that no longer apply now that nothing is sold online
- * from this domain, but it was not written or reviewed by a lawyer — have
- * this checked before relying on it.
+ * Algemene voorwaarden for the mobile car-key service: identity, pricing, the
+ * agreement, the cooling-off period for a service agreed at a distance
+ * (BW 6:230o, 6:230p), warranty, liability and complaints. Orders in the
+ * webshop have their own terms under /webshop.
  */
 
 export const metadata: Metadata = {
   title: { absolute: 'Algemene voorwaarden | Autosleutel24' },
   description:
-    'De voorwaarden waaronder Autosleutel24 een autosleutel bijmaakt of monteert aan huis: prijs, betaling, garantie, annulering en aansprakelijkheid.',
+    'De voorwaarden waaronder Autosleutel24 een autosleutel bijmaakt of monteert aan huis: prijs, betaling, bedenktijd, garantie en aansprakelijkheid.',
   alternates: { canonical: `${SITE_CONFIG.domain}/algemene-voorwaarden` },
 };
 
@@ -77,21 +69,49 @@ export default function TermsPage() {
           prijs door een kennelijke fout verkeerd, dan laten wij dat vóór aanvang van het werk
           weten; u bent dan niet aan die foutieve prijs gehouden.
         </p>
-        {/* Owner, 26 Dec 2026: the contract is sometimes with us, sometimes with the partner. Wording still to be checked by the lawyer. */}
         <p style={p}>
           U sluit de overeenkomst met {COMPANY.name} ({SITE_CONFIG.fullName}), of met het
           zelfstandige partnerbedrijf dat de klus bij u uitvoert. Welk bedrijf dat is, hoort u
           van ons vóór het bezoek; van dat bedrijf krijgt u ook de factuur.
         </p>
 
-        <h2 style={h2}>5. Garantie en conformiteit</h2>
+        <h2 style={h2} id="bedenktijd">5. Bedenktijd (herroepingsrecht)</h2>
+        <p style={p}>
+          Spreekt u als consument een opdracht met ons af op afstand, bijvoorbeeld per telefoon,
+          WhatsApp, e-mail of via de website, dan mag u die opdracht binnen 14 dagen na de dag
+          van de afspraak zonder opgave van reden annuleren (herroepen). Dat kan met een bericht
+          aan {SITE_CONFIG.email}, per telefoon op {SITE_CONFIG.phone}, of met het
+          modelformulier onderaan deze pagina. Wij bevestigen uw herroeping. Heeft u al betaald,
+          dan betalen wij dat bedrag binnen 14 dagen na uw herroeping terug, met hetzelfde
+          betaalmiddel.
+        </p>
+        <p style={p}>
+          Wilt u dat wij binnen die 14 dagen al beginnen, dan vragen wij u daar uitdrukkelijk om.
+          Herroept u daarna terwijl het werk nog niet af is, dan betaalt u het deel van de prijs
+          dat hoort bij het werk dat al is gedaan.
+        </p>
+        <p style={p}>In twee gevallen heeft u geen bedenktijd (artikel 6:230p BW):</p>
+        <ul style={{ ...p, paddingLeft: '1.2rem' }}>
+          <li>
+            Spoed op uw verzoek: u vraagt ons naar u toe te komen voor een dringende
+            herstelling, bijvoorbeeld omdat u buitengesloten bent. Voor extra werk waar u niet
+            zelf om heeft gevraagd, geldt de bedenktijd wel.
+          </li>
+          <li>
+            Het werk is af: wij zijn met uw uitdrukkelijke instemming begonnen en u heeft
+            verklaard dat u afstand doet van uw herroepingsrecht zodra wij de opdracht volledig
+            hebben uitgevoerd.
+          </li>
+        </ul>
+
+        <h2 style={h2}>6. Garantie en conformiteit</h2>
         <p style={p}>
           Wij geven 12 maanden garantie op ons werk en de ingebouwde elektronica. Daarnaast heeft
           u altijd recht op een resultaat dat doet wat u ervan mag verwachten (BW 7:17); die
           wettelijke aanspraak vervalt niet door onze garantietermijn.
         </p>
 
-        <h2 style={h2}>6. Werk aan uw voertuig</h2>
+        <h2 style={h2}>7. Werk aan uw voertuig</h2>
         <p style={p}>
           Onze monteur werkt alleen aan een voertuig wanneer u kunt aantonen dat u eigenaar bent
           of daartoe gemachtigd. Wij vragen daarom om uw kenteken en een legitimatie. Wij openen
@@ -103,22 +123,43 @@ export default function TermsPage() {
           storing die losstaat van ons werk.
         </p>
 
-        <h2 style={h2}>7. Aansprakelijkheid</h2>
+        <h2 style={h2}>8. Aansprakelijkheid</h2>
         <p style={p}>
           Onze aansprakelijkheid is beperkt tot het bedrag van de betreffende opdracht. Deze
           beperking geldt niet bij opzet of bewuste roekeloosheid en evenmin waar de wet dwingend
           anders bepaalt.
         </p>
 
-        <h2 style={h2}>8. Klachten en geschillen</h2>
+        <h2 style={h2}>9. Klachten en geschillen</h2>
         <p style={p}>
           Meld een klacht binnen bekwame tijd bij {SITE_CONFIG.email}. Wij reageren binnen twee
           werkdagen. Op deze voorwaarden is Nederlands recht van toepassing. Komen wij er samen
           niet uit, dan kunt u terecht bij de bevoegde Nederlandse rechter.
         </p>
 
+        <h2 style={h2} id="modelformulier">Modelformulier voor herroeping</h2>
+        <p style={p}>
+          Dit formulier alleen invullen en terugsturen als u de overeenkomst wilt herroepen.
+        </p>
+        <div style={{ ...p, border: '1px solid #cbd5e1', borderRadius: 8, padding: '1rem 1.25rem' }}>
+          <p style={{ margin: '0 0 .6rem' }}>
+            Aan: {COMPANY.name} ({SITE_CONFIG.fullName}), {COMPANY.address}, {SITE_CONFIG.email}
+          </p>
+          <p style={{ margin: '0 0 .6rem' }}>
+            Ik deel u hierbij mede dat ik onze overeenkomst over de volgende dienst herroep:
+            ……………………………………
+          </p>
+          <p style={{ margin: '0 0 .6rem' }}>Afgesproken op: ……………………………………</p>
+          <p style={{ margin: '0 0 .6rem' }}>Naam: ……………………………………</p>
+          <p style={{ margin: '0 0 .6rem' }}>Adres: ……………………………………</p>
+          <p style={{ margin: '0 0 .6rem' }}>
+            Handtekening (alleen als u dit formulier op papier instuurt): ……………………………………
+          </p>
+          <p style={{ margin: 0 }}>Datum: ……………………………………</p>
+        </div>
+
         <p style={{ ...p, marginTop: '2.5rem', fontSize: '.9rem', color: '#64748b' }}>
-          Laatst bijgewerkt: september 2026.
+          Laatst bijgewerkt: 30 december 2026.
         </p>
       </div>
     </main>

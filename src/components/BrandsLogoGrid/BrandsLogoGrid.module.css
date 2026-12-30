@@ -100,7 +100,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.35rem;
   padding: 1.25rem 0.5rem;
   background: #ffffff;
   border: 1px solid var(--gray-200);
@@ -117,11 +117,13 @@
   box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
 }
 
-.brandLogoImg {
-  width: 60px;
-  height: 40px;
-  object-fit: contain;
-  /* Removed grayscale filters, full color display */
+.brandWordmark {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--navy-900);
+  text-align: center;
+  line-height: 1.15;
 }
 
 .brandLogoName {

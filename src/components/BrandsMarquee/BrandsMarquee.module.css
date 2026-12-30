@@ -17,6 +17,8 @@
 }
 
 .marqueeTrack {
+  list-style: none;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   width: 100%;
@@ -32,6 +34,11 @@
   align-items: center;
   justify-content: center;
   padding: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: #001e50;
+  white-space: nowrap;
 }
 
 @keyframes scroll {
@@ -48,13 +55,12 @@
     padding: 1rem 0;
   }
   .marqueeTrack {
-    gap: 1.5rem;
+    gap: 0.5rem 1.25rem;
   }
   .marqueeItem {
     padding: 0.25rem;
   }
-  .marqueeItem img {
-    width: 50px;
-    height: 30px;
+  .marqueeItem {
+    font-size: 0.95rem;
   }
 }

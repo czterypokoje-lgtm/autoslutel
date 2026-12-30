@@ -501,7 +501,7 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
                 </h2>
                 
                 <p style={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-                  Het vervangen van uw {brand.name} sleutel gaat altijd snel en eenvoudig bij Autosleutel24. Onze ervaren monteurs kunnen {brand.name} sleutels frezen, inleren en repareren op locatie door heel Nederland.
+                  Het vervangen van uw {brand.name} sleutel gaat altijd snel en eenvoudig bij Autosleutel24. Onze ervaren monteurs kunnen {brand.name} sleutels frezen, inleren en repareren op locatie in ons werkgebied.
                 </p>
                 <p style={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
                   Wij leveren snelle en betaalbare {brand.name} reservesleutels voor alle modellen, waaronder:
@@ -589,7 +589,7 @@ export default async function BrandPage(props: { params: Promise<{ merkSlug: str
                 </div>
                 <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', marginBottom: '1rem' }}>Gemakkelijk</h3>
                 <p style={{ color: '#475569', fontSize: '1.05rem', lineHeight: 1.6, margin: 0 }}>
-                  Krijg snel en eenvoudig uw nieuwe {brand.name} autosleutel op locatie door heel Nederland.
+                  Krijg snel en eenvoudig uw nieuwe {brand.name} autosleutel op locatie in ons werkgebied.
                 </p>
               </div>
 

@@ -174,6 +174,9 @@ const nextConfig: NextConfig = {
     return [
       ...brandRedirects,
       ...removedBrandRedirects,
+      // Towns outside the provinces we serve have no page. Keep this list equal to NOINDEX_CITY_SLUGS in src/config/thinPages.ts.
+      { source: "/steden/:stad(breda|eindhoven|helmond|roermond|venlo|sittard-geleen|heerlen|maastricht)", destination: "/steden", permanent: true },
+      { source: "/steden/:stad(breda|eindhoven|helmond|roermond|venlo|sittard-geleen|heerlen|maastricht)/:rest*", destination: "/steden", permanent: true },
       /*
        * Search-term URLs people (and old links) guess. All were 404s while
        * the phrase behind them has real demand, so each goes to the one page

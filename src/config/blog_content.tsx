@@ -1663,7 +1663,7 @@ export const BLOG_CONTENT: Record<string, React.ReactNode> = {
       </details>
 
       <div style={{ background: '#fff8f1', borderLeft: '4px solid #f97316', padding: '1rem', margin: '1.5rem 0', borderRadius: '4px' }}>
-        <strong>Heeft u direct hulp nodig van een professionele auto slotenmaker?</strong> Onze mobiele spoedservice is 24/7 bereikbaar in heel Nederland. Bel ons direct op <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ color: '#ea580c', fontWeight: 'bold', textDecoration: 'underline' }}>{SITE_CONFIG.phone}</a> of stuur een WhatsApp-bericht voor een vaste prijsopgave vooraf.
+        <strong>Heeft u direct hulp nodig van een professionele auto slotenmaker?</strong> Onze mobiele spoedservice is 24/7 bereikbaar in ons werkgebied. Bel ons direct op <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ color: '#ea580c', fontWeight: 'bold', textDecoration: 'underline' }}>{SITE_CONFIG.phone}</a> of stuur een WhatsApp-bericht voor een vaste prijsopgave vooraf.
       </div>
     </>
   ),
@@ -1673,7 +1673,7 @@ export const BLOG_CONTENT: Record<string, React.ReactNode> = {
       <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '1.25rem', marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <strong style={{ color: '#166534', display: 'block', fontSize: '1.05rem' }}>✓ Specialistisch Advies — Autosleutel24</strong>
-          <span style={{ fontSize: '0.85rem', color: '#15803d' }}>Geschreven en gecontroleerd door Berkan Acarol (Mobiele Autosleutel Specialist • 5.0★ Google Reviews)</span>
+          <span style={{ fontSize: '0.85rem', color: '#15803d' }}>Geschreven en gecontroleerd door Berkan Acarol (Mobiele Autosleutel Specialist)</span>
         </div>
         <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ background: '#16a34a', color: '#fff', padding: '0.6rem 1.1rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}>
           Direct Advies: {SITE_CONFIG.phone}
@@ -1812,7 +1812,7 @@ export const BLOG_CONTENT: Record<string, React.ReactNode> = {
       <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderLeft: '4px solid #f97316', padding: '1.25rem', borderRadius: '6px', marginTop: '2rem' }}>
         <h3 style={{ margin: '0 0 0.5rem 0', color: '#9a3412' }}>Direct hulp of advies van onze mobiele sleutelspecialist?</h3>
         <p style={{ margin: '0 0 1rem 0', color: '#7c2d12', fontSize: '0.95rem' }}>
-          Is uw autosleutel defect, defecte transponder of bent u al uw sleutels kwijt? Wij komen 24/7 naar uw locatie in heel Nederland en repareren of programmeren direct ter plekke.
+          Is uw autosleutel defect, defecte transponder of bent u al uw sleutels kwijt? Wij komen 24/7 naar uw locatie in ons werkgebied en repareren of programmeren direct ter plekke.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
           <a href={`tel:${SITE_CONFIG.phoneTel}`} style={{ background: '#f97316', color: '#fff', padding: '0.65rem 1.2rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 600 }}>

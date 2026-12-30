@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { AD_CLICK_PARAMS } from '@/lib/adClickId';
+import { readConsent } from '@/lib/consent';
 
 /**
  * Tells /api/ad-visit that a real browser rendered this paid landing.
@@ -59,29 +60,34 @@ export default function AdVisitBeacon() {
       cleanup();
 
       /*
-       * Everything below is what the browser says about itself, so all of it
-       * is forgeable — it is only ever read as grounds for suspicion, never
-       * as proof of innocence. A headless default (one core, 800x600, UTC,
-       * no languages) is what it is looking for.
+       * What the browser says about itself (cores, screen, time zone,
+       * languages, webdriver) is read from the visitor's device, so it is
+       * only read after the visitor allowed statistics. Without that choice
+       * the beacon says one thing: JavaScript ran, and whether the page was
+       * touched. All of it is forgeable either way, so it is only ever read
+       * as grounds for suspicion, never as proof of innocence.
        */
-      const payload = {
-        interacted,
-        webdriver: navigator.webdriver === true,
-        cores:
-          typeof navigator.hardwareConcurrency === 'number'
-            ? navigator.hardwareConcurrency
-            : null,
-        width: window.screen?.width ?? null,
-        height: window.screen?.height ?? null,
-        timezone: (() => {
-          try {
-            return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
-          } catch {
-            return null;
+      const deviceAllowed = readConsent()?.statistics === true;
+      const payload = deviceAllowed
+        ? {
+            interacted,
+            webdriver: navigator.webdriver === true,
+            cores:
+              typeof navigator.hardwareConcurrency === 'number'
+                ? navigator.hardwareConcurrency
+                : null,
+            width: window.screen?.width ?? null,
+            height: window.screen?.height ?? null,
+            timezone: (() => {
+              try {
+                return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+              } catch {
+                return null;
+              }
+            })(),
+            languages: Array.isArray(navigator.languages) ? navigator.languages.join(',') : '',
           }
-        })(),
-        languages: Array.isArray(navigator.languages) ? navigator.languages.join(',') : '',
-      };
+        : { interacted };
 
       try {
         void fetch('/api/ad-visit', {

@@ -1,40 +1,24 @@
 import React from 'react';
 import styles from './BrandsMarquee.module.css';
-import Image from 'next/image';
 
+/*
+ * The makes we work on, as plain names. No manufacturer logos: we are an
+ * independent specialist, not a dealer, and the row should not suggest
+ * otherwise. It also keeps every request on our own domain.
+ */
 const marqueeBrands = [
-  { name: 'Ford', logo: 'https://cdn.simpleicons.org/ford/001E50' },
-  { name: 'Renault', logo: 'https://cdn.simpleicons.org/renault/001E50' },
-  { name: 'Opel', logo: '/brands/opel_sleutel_bijmaken.webp' },
-  { name: 'Hyundai', logo: 'https://cdn.simpleicons.org/hyundai/001E50' },
-  { name: 'Citroën', logo: '/brands/citroen_sleutel_bijmaken.webp' },
-  { name: 'Kia', logo: '/brands/kia_sleutel_bijmaken.svg' },
-  { name: 'Volkswagen', logo: 'https://cdn.simpleicons.org/volkswagen/001E50' },
-  { name: 'BMW', logo: 'https://cdn.simpleicons.org/bmw/001E50' },
-  { name: 'Audi', logo: 'https://cdn.simpleicons.org/audi/001E50' },
-  { name: 'Mercedes-Benz', logo: 'https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg' },
-  { name: 'Toyota', logo: 'https://cdn.simpleicons.org/toyota/001E50' },
-  { name: 'Peugeot', logo: 'https://cdn.simpleicons.org/peugeot/001E50' }
+  'Ford', 'Renault', 'Opel', 'Hyundai', 'Citroën', 'Kia',
+  'Volkswagen', 'BMW', 'Audi', 'Mercedes-Benz', 'Toyota', 'Peugeot',
 ];
 
 export default function BrandsMarquee() {
   return (
     <div className={styles.marqueeContainer}>
-      <div className={styles.marqueeTrack}>
-        {marqueeBrands.map((brand, i) => (
-          <div key={`${brand.name}-${i}`} className={styles.marqueeItem}>
-            <Image 
-              src={brand.logo} 
-              alt={`${brand.name} logo`} 
-              width={70} 
-              height={40} 
-              style={{ objectFit: 'contain' }}
-              loading="lazy"
-              unoptimized={true}
-            />
-          </div>
+      <ul className={styles.marqueeTrack} aria-label="Merken waarvoor wij sleutels maken">
+        {marqueeBrands.map((name) => (
+          <li key={name} className={styles.marqueeItem}>{name}</li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

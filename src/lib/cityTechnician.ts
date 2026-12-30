@@ -1,13 +1,8 @@
 /*
  * Which technician does a city page show?
  *
- * Until this existed, the answer was "Berkan, always" — hardcoded into
- * src/app/steden/[citySlug]/page.tsx and rendered on all 62 city pages,
- * including Maastricht, which is about 210 km from the Bussum base. The
- * photo, the name and the "binnen 30-60 min" promise were the same on every
- * one of them. That is a lie to a Maastricht customer before it is an SEO
- * problem, and it is the single reason the city pages read as 62 copies of
- * one page.
+ * The technician whose work area covers the city, so every city page shows
+ * the person who would actually come.
  *
  * The data to answer it properly was already here, split across two halves
  * that never touched: technicians.werkgebied holds Dutch postcode ranges and
@@ -82,9 +77,7 @@ export interface CityMatch {
  * The technician to show for a city.
  *
  * Prefers someone whose werkgebied covers the city's postcode, nearest first.
- * Falls back to the geographically nearest active technician — chosen
- * deliberately over "the first in the list", which is how a Limburg page ends
- * up showing someone in Bussum.
+ * Falls back to the geographically nearest active technician.
  *
  * Returns null only when there are no active technicians at all.
  */
@@ -141,8 +134,7 @@ export function findCityTechnician(
  * Deliberately a range and deliberately rounded to five minutes: a single
  * number reads as a promise, and this is an estimate built from a straight
  * line. Returns null when the distance is unknown — the caller should then
- * say nothing about timing rather than fall back to a comfortable default,
- * which is exactly how "binnen 30-60 min" ended up on the Maastricht page.
+ * then use the general figure from src/config/arrival.ts.
  */
 export function arrivalWindow(distanceKm: number | null): string | null {
   if (distanceKm === null || !Number.isFinite(distanceKm)) return null;

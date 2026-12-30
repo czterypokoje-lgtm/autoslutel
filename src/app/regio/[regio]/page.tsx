@@ -62,7 +62,7 @@ export async function generateMetadata(props: { params: Promise<{ regio: string 
   return {
     title: { absolute: title },
     description: clampMeta(
-      `Autosleutel kwijt, kapot of bijmaken in ${region.name}? Binnen ${ARRIVAL} ter plaatse in ${towns} en omgeving. Vaste prijs vooraf, 24/7. Bel direct!`
+      `Autosleutel kwijt, kapot of bijmaken in ${region.name}? Meestal binnen ${ARRIVAL} ter plaatse in ${towns} en omgeving. Vaste prijs vooraf, 24/7. Bel direct!`
     ),
     alternates: { canonical: url, languages: { 'nl-NL': url, 'x-default': url } },
     openGraph: {
@@ -90,7 +90,7 @@ export default async function RegioPage(props: { params: Promise<{ regio: string
   const faq = [
     {
       q: `Komt u ook naar ${top.join(', ')} en de rest van ${region.name}?`,
-      a: `Ja. Wij komen naar uw auto in heel ${region.name}, binnen ${ARRIVAL} ter plaatse, dag en nacht. Geef uw locatie door per telefoon of WhatsApp en u hoort direct hoe snel wij er zijn.`,
+      a: `Ja. Wij komen naar uw auto in heel ${region.name}, meestal binnen ${ARRIVAL} ter plaatse, dag en nacht. Geef uw locatie door per telefoon of WhatsApp en u hoort direct hoe snel wij er zijn.`,
     },
     {
       q: `Wat kost een autosleutel bijmaken in ${region.name}?`,
@@ -209,7 +209,7 @@ export default async function RegioPage(props: { params: Promise<{ regio: string
             </table>
           </div>
           <p style={{ color: 'var(--gray-500)', fontSize: '0.9rem', marginTop: '1rem' }}>
-            Bedragen zijn vanafprijzen, binnen {ARRIVAL} ter plaatse, met 12 maanden garantie. U hoort de exacte
+            Bedragen zijn vanafprijzen, meestal binnen {ARRIVAL} ter plaatse, met 12 maanden garantie. U hoort de exacte
             prijs telefonisch voordat wij vertrekken.{' '}
             <Link href="/prijzen" style={link}>Bekijk alle prijzen →</Link>
           </p>
